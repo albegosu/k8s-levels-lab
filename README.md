@@ -35,9 +35,11 @@ The three paths are independent: you can do the inference notes without the clus
 
 The [CKAD track](ckad/README.md) adds twelve timed drills for what the exam asks and the levels do not: CronJobs, native sidecars, SecurityContext, quotas, Ingress, Kustomize, Helm, canary, RBAC, CRDs and building an image. Run one with `./lab.sh drill <n>` and grade it with `./lab.sh drill <n> check`.
 
-## Two maps
+## Three maps
 
 **See it in 3D:** an [interactive isometric cluster](https://albegosu.github.io/k8s-levels-lab/) where you can scale, delete pods, roll out a new version, drain a node and add a Karpenter node, and watch each controller react. It is a single HTML file in [`docs/`](docs/index.html), so you can also open it locally. Its companion, the [path of a request](https://albegosu.github.io/k8s-levels-lab/request.html), follows `curl` through DNS, the load balancer, Envoy, the HTTPRoute and the Service to the pod, with nine faults to switch on and a blind-diagnosis mode.
+
+**A cluster in layers:** a [16-step walkthrough](https://albegosu.github.io/k8s-levels-lab/cluster.es.html) that builds a shop on AWS piece by piece, on EKS or ECS: zones, network, permissions, secrets, delivery, observability and the platform tools. You can take down a machine or a zone, simulate a traffic spike, see why to choose Kubernetes and when ECS fits better, and it ends with what to review in a cluster. Each piece links to the level where you practise it. Spanish only.
 
 How a cluster works: everything goes through the API. The control plane decides and the nodes do the work.
 
