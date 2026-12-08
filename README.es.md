@@ -2,16 +2,16 @@
 
 [English](README.md)
 
-Kubernetes es el sistema que reparte las aplicaciones entre muchas máquinas, las vigila y las vuelve a arrancar cuando fallan. Cuesta entenderlo porque casi todo lo que maneja son órdenes, no cosas que se ven. Este repositorio sirve para verlo y para practicarlo: unas páginas interactivas para entender las piezas sin instalar nada, y un laboratorio en diez niveles que corre en tu ordenador.
+Kubernetes es el sistema que reparte las aplicaciones entre muchas máquinas, las vigila y las vuelve a arrancar cuando fallan. Cuesta entenderlo porque casi todo lo que maneja son órdenes, no cosas que se ven. Este repositorio sirve para verlo y para practicarlo: unas [páginas interactivas](https://albegosu.github.io/k8s-levels-lab/es.html) para entender las piezas sin instalar nada, y un laboratorio en diez niveles que corre en tu ordenador.
 
-¿Una palabra que no conoces? Está en el [glosario](GLOSARIO.md), con el nivel donde se practica.
+¿Una palabra que no conoces? Está en el [glosario](https://albegosu.github.io/k8s-levels-lab/glosario.html), con el nivel donde se practica.
 
 ## Empieza aquí
 
 | Si eres… | Empieza por | Necesitas |
 | --- | --- | --- |
-| **Alguien no técnico** que quiere entender qué es un clúster: ventas, producto, dirección | [Un clúster por capas](https://albegosu.github.io/k8s-levels-lab/cluster.es.html): 16 pasos que montan una tienda en AWS pieza a pieza. Después, el [clúster 3D](https://albegosu.github.io/k8s-levels-lab/es.html) | Un navegador |
-| **Técnico, pero nuevo en Kubernetes** | El [nivel 1](level-1/README.es.md) con el [clúster 3D](https://albegosu.github.io/k8s-levels-lab/es.html) abierto al lado, y los niveles 2 a 4 en orden | Docker y el clúster de [Arrancar](#arrancar) |
+| **Alguien no técnico** que quiere entender qué es un clúster: ventas, producto, dirección | [Un clúster por capas](https://albegosu.github.io/k8s-levels-lab/cluster.es.html): 16 pasos que montan una tienda en AWS pieza a pieza. Después, el [clúster 3D](https://albegosu.github.io/k8s-levels-lab/map.es.html) | Un navegador |
+| **Técnico, pero nuevo en Kubernetes** | El [nivel 1](level-1/README.es.md) con el [clúster 3D](https://albegosu.github.io/k8s-levels-lab/map.es.html) abierto al lado, y los niveles 2 a 4 en orden | Docker y el clúster de [Arrancar](#arrancar) |
 | **Alguien que ya despliega en Kubernetes** y quiere operarlo como un equipo de plataforma | Los [niveles 5 a 9](#niveles): nodos, GitOps, almacenamiento, observabilidad y diagnóstico | Lo mismo |
 | **Quien prepara el examen CKAD** | La [pista CKAD](ckad/README.es.md). Haz antes los niveles 1 a 4 si `kubectl` es nuevo para ti | Lo mismo |
 | **Quien quiere entender cómo se sirven los LLM**: qué GPU necesita un modelo, cuántos usuarios aguanta, qué vigilar | Las [notas de inferencia](inference/README.es.md), en orden, y el [nivel 10](level-10/README.es.md) | Un navegador y Python 3 |
@@ -43,7 +43,7 @@ La [pista CKAD](ckad/README.es.md) añade doce ejercicios contra reloj para lo q
 
 ## Tres mapas
 
-**Verlo en 3D:** un [clúster isométrico interactivo](https://albegosu.github.io/k8s-levels-lab/es.html) donde puedes escalar, borrar pods, desplegar una versión nueva, hacer drain de un nodo y añadir uno de Karpenter, y ver cómo reacciona cada controlador. Es un único HTML en [`docs/`](docs/es.html), así que también puedes abrirlo en local. Lo acompaña el [recorrido de una petición](https://albegosu.github.io/k8s-levels-lab/request.es.html): sigue a `curl` por el DNS, el balanceador, Envoy, la HTTPRoute y el Service hasta el pod, con nueve averías que puedes activar y un modo de diagnóstico a ciegas.
+**Verlo en 3D:** un [clúster isométrico interactivo](https://albegosu.github.io/k8s-levels-lab/map.es.html) donde puedes escalar, borrar pods, desplegar una versión nueva, hacer drain de un nodo y añadir uno de Karpenter, y ver cómo reacciona cada controlador. Es un único HTML en [`docs/`](docs/map.es.html), así que también puedes abrirlo en local. Lo acompaña el [recorrido de una petición](https://albegosu.github.io/k8s-levels-lab/request.es.html): sigue a `curl` por el DNS, el balanceador, Envoy, la HTTPRoute y el Service hasta el pod, con nueve averías que puedes activar y un modo de diagnóstico a ciegas.
 
 **Un clúster por capas:** un [recorrido en 16 pasos](https://albegosu.github.io/k8s-levels-lab/cluster.es.html) que construye una tienda en AWS pieza a pieza, en EKS o en ECS: zonas, red, permisos, secretos, despliegue, observabilidad y las herramientas de plataforma. Puedes tirar una máquina o una zona, simular un pico de tráfico, ver por qué elegir Kubernetes y cuándo ECS es mejor, y termina con lo que hay que revisar en un clúster. Cada pieza enlaza al nivel del lab donde se practica.
 

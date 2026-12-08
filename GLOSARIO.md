@@ -2,7 +2,7 @@
 
 [English](GLOSSARY.md) · [Volver al README](README.es.md)
 
-Una línea por palabra, en lenguaje llano. Entre corchetes, dónde se practica: un nivel del lab, la pista CKAD o una de las páginas ([clúster 3D](https://albegosu.github.io/k8s-levels-lab/es.html), [recorrido de una petición](https://albegosu.github.io/k8s-levels-lab/request.es.html), [clúster por capas](https://albegosu.github.io/k8s-levels-lab/cluster.es.html)).
+Una línea por palabra, en lenguaje llano. Entre corchetes, dónde se practica: un nivel del lab, la pista CKAD o una de las páginas ([clúster 3D](https://albegosu.github.io/k8s-levels-lab/map.es.html), [recorrido de una petición](https://albegosu.github.io/k8s-levels-lab/request.es.html), [clúster por capas](https://albegosu.github.io/k8s-levels-lab/cluster.es.html)).
 
 ## Lo básico
 

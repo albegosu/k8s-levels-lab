@@ -60,7 +60,7 @@ button.act:disabled{opacity:.45;cursor:default}
 :root{--labnav-h:46px}
 .labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0f0f0f;border-bottom:1px solid #2e2e2e;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#a0a0a0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
 .labnav::-webkit-scrollbar{display:none}
-.labnav .brand{font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
+.labnav .brand{text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
 .labnav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:100%}
 .labnav li{display:flex}
 .labnav ul a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -72,8 +72,9 @@ button.act:disabled{opacity:.45;cursor:default}
 .labnav .lang a{color:#a0a0a0;text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;padding:6px 9px}
 .labnav .lang a[aria-current="true"]{background:hsl(206 28% 68% / .16);color:#97b0c4}
 .labnav a:focus-visible{outline:2px solid #97b0c4;outline-offset:-2px}
+@media(max-width:640px){.labnav{flex-wrap:wrap;height:auto;padding:10px 14px 0;gap:8px 12px;overflow:visible}.labnav ul{order:3;width:100%;height:38px;overflow-x:auto;scrollbar-width:none;margin:0 -10px}.labnav .end{height:auto}}
 </style>
-<nav class="labnav" aria-label="Lab pages"><span class="brand">Kubernetes levels lab</span><ul><li><a href="index.html">3D cluster</a></li><li><a href="request.html" aria-current="page">Path of a request</a></li><li><a href="cluster.html">Cluster in layers</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.md">Lab on GitHub ↗</a><div class="lang" role="group" aria-label="Language"><a href="request.es.html" hreflang="es" lang="es">ES</a><a href="request.html" hreflang="en" lang="en" aria-current="true">EN</a></div></div></nav>
+<nav class="labnav" aria-label="Lab pages"><a class="brand" href="index.html">Kubernetes levels lab</a><ul><li><a href="index.html">Home</a></li><li><a href="cluster.html">Cluster in layers</a></li><li><a href="map.html">3D cluster</a></li><li><a href="request.html" aria-current="page">Path of a request</a></li><li><a href="glossary.html">Glossary</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.md">Lab on GitHub ↗</a><div class="lang" role="group" aria-label="Language"><a href="request.es.html" hreflang="es" lang="es">ES</a><a href="request.html" hreflang="en" lang="en" aria-current="true">EN</a></div></div></nav>
 <script>
 /* remember the language picked in the switch; the root page follows it */
 document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('lab-lang',a.hreflang)}catch(e){}}));
@@ -82,7 +83,7 @@ document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('clic
   <div class="left">
     <header>
       <h1>Path of a request</h1>
-      <p>What happens between <code>curl https://shop.example.com/api</code> and the container that answers, on an EKS cluster with Envoy Gateway. Turn on a fault, send the request and see where it stops and what symptom you get.</p>
+      <p>What happens from the moment someone opens a shop’s website (<code>curl https://shop.example.com/api</code>) until the program answers, hop by hop. Break a piece, send the request and see where it stops and what the person sees. A strange word? It is in the <a href="glossary.html">glossary</a>.</p>
     </header>
     <div class="stage"><svg id="scene" role="img" aria-label="Path of a request from the client to the pod"></svg></div>
     <div class="term" id="term" aria-live="polite"></div>

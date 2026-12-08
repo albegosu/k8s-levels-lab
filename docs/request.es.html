@@ -60,7 +60,7 @@ button.act:disabled{opacity:.45;cursor:default}
 :root{--labnav-h:46px}
 .labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0f0f0f;border-bottom:1px solid #2e2e2e;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#a0a0a0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
 .labnav::-webkit-scrollbar{display:none}
-.labnav .brand{font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
+.labnav .brand{text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
 .labnav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:100%}
 .labnav li{display:flex}
 .labnav ul a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -72,8 +72,9 @@ button.act:disabled{opacity:.45;cursor:default}
 .labnav .lang a{color:#a0a0a0;text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;padding:6px 9px}
 .labnav .lang a[aria-current="true"]{background:hsl(206 28% 68% / .16);color:#97b0c4}
 .labnav a:focus-visible{outline:2px solid #97b0c4;outline-offset:-2px}
+@media(max-width:640px){.labnav{flex-wrap:wrap;height:auto;padding:10px 14px 0;gap:8px 12px;overflow:visible}.labnav ul{order:3;width:100%;height:38px;overflow-x:auto;scrollbar-width:none;margin:0 -10px}.labnav .end{height:auto}}
 </style>
-<nav class="labnav" aria-label="Páginas del lab"><span class="brand">Kubernetes por niveles</span><ul><li><a href="es.html">Clúster 3D</a></li><li><a href="request.es.html" aria-current="page">Recorrido de una petición</a></li><li><a href="cluster.es.html">Cluster por capas</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md">Lab en GitHub ↗</a><div class="lang" role="group" aria-label="Idioma"><a href="request.es.html" hreflang="es" lang="es" aria-current="true">ES</a><a href="request.html" hreflang="en" lang="en">EN</a></div></div></nav>
+<nav class="labnav" aria-label="Páginas del lab"><a class="brand" href="es.html">Kubernetes por niveles</a><ul><li><a href="es.html">Inicio</a></li><li><a href="cluster.es.html">Cluster por capas</a></li><li><a href="map.es.html">Clúster 3D</a></li><li><a href="request.es.html" aria-current="page">Recorrido de una petición</a></li><li><a href="glosario.html">Glosario</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md">Lab en GitHub ↗</a><div class="lang" role="group" aria-label="Idioma"><a href="request.es.html" hreflang="es" lang="es" aria-current="true">ES</a><a href="request.html" hreflang="en" lang="en">EN</a></div></div></nav>
 <script>
 /* remember the language picked in the switch; the root page follows it */
 document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('lab-lang',a.hreflang)}catch(e){}}));
@@ -82,7 +83,7 @@ document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('clic
   <div class="left">
     <header>
       <h1>Recorrido de una petición</h1>
-      <p>Qué pasa entre <code>curl https://shop.example.com/api</code> y el contenedor que responde, en un clúster EKS con Envoy Gateway. Activa una avería, envía la petición y mira dónde se para y qué síntoma ves.</p>
+      <p>Qué pasa desde que alguien abre la web de una tienda (<code>curl https://shop.example.com/api</code>) hasta que le contesta el programa, salto a salto. Rompe una pieza, envía la petición y mira dónde se para y qué ve quien la hizo. ¿Una palabra rara? Está en el <a href="glosario.html">glosario</a>.</p>
     </header>
     <div class="stage"><svg id="scene" role="img" aria-label="Recorrido de una petición desde el cliente hasta el pod"></svg></div>
     <div class="term" id="term" aria-live="polite"></div>

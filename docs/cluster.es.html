@@ -120,7 +120,7 @@ a{color:var(--accent)}
 :root{--labnav-h:46px}
 .labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0f0f0f;border-bottom:1px solid #2e2e2e;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#a0a0a0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
 .labnav::-webkit-scrollbar{display:none}
-.labnav .brand{font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
+.labnav .brand{text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
 .labnav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:100%}
 .labnav li{display:flex}
 .labnav ul a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -132,15 +132,16 @@ a{color:var(--accent)}
 .labnav .lang a{color:#a0a0a0;text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;padding:6px 9px}
 .labnav .lang a[aria-current="true"]{background:hsl(206 28% 68% / .16);color:#97b0c4}
 .labnav a:focus-visible{outline:2px solid #97b0c4;outline-offset:-2px}
+@media(max-width:640px){.labnav{flex-wrap:wrap;height:auto;padding:10px 14px 0;gap:8px 12px;overflow:visible}.labnav ul{order:3;width:100%;height:38px;overflow-x:auto;scrollbar-width:none;margin:0 -10px}.labnav .end{height:auto}}
 </style>
-<nav class="labnav" aria-label="Páginas del lab"><span class="brand">Kubernetes por niveles</span><ul><li><a href="es.html">Clúster 3D</a></li><li><a href="request.es.html">Recorrido de una petición</a></li><li><a href="cluster.es.html" aria-current="page">Cluster por capas</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md">Lab en GitHub ↗</a><div class="lang" role="group" aria-label="Idioma"><a href="cluster.es.html" hreflang="es" lang="es" aria-current="true">ES</a><a href="cluster.html" hreflang="en" lang="en">EN</a></div></div></nav>
+<nav class="labnav" aria-label="Páginas del lab"><a class="brand" href="es.html">Kubernetes por niveles</a><ul><li><a href="es.html">Inicio</a></li><li><a href="cluster.es.html" aria-current="page">Cluster por capas</a></li><li><a href="map.es.html">Clúster 3D</a></li><li><a href="request.es.html">Recorrido de una petición</a></li><li><a href="glosario.html">Glosario</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md">Lab en GitHub ↗</a><div class="lang" role="group" aria-label="Idioma"><a href="cluster.es.html" hreflang="es" lang="es" aria-current="true">ES</a><a href="cluster.html" hreflang="en" lang="en">EN</a></div></div></nav>
 <script>
 /* remember the language picked in the switch; the root page follows it */
 document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('lab-lang',a.hreflang)}catch(e){}}));
 </script>
 <main class="app">
 <header class="top">
-  <div><h1>Un cluster por capas</h1><p class="muted sub">Una tienda inventada en AWS, construida pieza a pieza, con las herramientas habituales de una plataforma Kubernetes. Cada paso añade una pieza al dibujo y dice qué problema resuelve.</p></div>
+  <div><h1>Un cluster por capas</h1><p class="muted sub">Una tienda inventada en AWS, construida pieza a pieza, con las herramientas habituales de una plataforma Kubernetes. Cada paso añade una pieza al dibujo y dice qué problema resuelve. ¿Una palabra rara? Está en el <a href="glosario.html">glosario</a>.</p></div>
   <nav class="nav" aria-label="Pasos"><div class="dots" id="dots"></div></nav>
 </header>
 <div class="layout">
@@ -504,7 +505,7 @@ function why(){return '<div class="eyebrow">Por qué Kubernetes</div><div class=
  +'<div class="check"><section><h3>Lo que cuesta</h3><ul>'+WHY_COST.map(x=>'<li>'+x+'</li>').join('')+'</ul><p style="font-size:13px;margin-top:8px">Esto es lo que asume un equipo de plataforma.</p></section>'
  +'<section><h3>Cuándo ECS es mejor</h3><ul>'+WHY_NOT.map(x=>'<li>'+x+'</li>').join('')+'</ul></section></div>';}
 
-const LAB='https://github.com/albegosu/k8s-levels-lab/blob/main/',MAP3D='es.html',REQ='request.es.html';
+const LAB='https://github.com/albegosu/k8s-levels-lab/blob/main/',MAP3D='map.es.html',REQ='request.es.html';
 const lvl=n=>[LAB+'level-'+n+'/README.es.md','Nivel '+n+' del lab'];
 const PRACTICE={web:[lvl(2),[MAP3D,'Mapa 3D: escala y despliega']],api:[lvl(2),[MAP3D,'Mapa 3D: escala y despliega']],cp:[[MAP3D,'Mapa 3D: el control plane por dentro'],lvl(1)],entry:[lvl(3),[REQ,'Camino de una petición']],dns:[[REQ,'Camino de una petición']],alb:[[REQ,'Camino de una petición']],path:[[REQ,'Camino de una petición']],svc:[lvl(3)],ns:[lvl(1)],platform:[lvl(6)],scale:[lvl(5),[MAP3D,'Mapa 3D: Karpenter añade un nodo']],redis:[lvl(7),lvl(2)],disk:[lvl(7)],sg:[lvl(3)],who:[lvl(4)],approle:[lvl(4)],secrets:[lvl(4)],deploy:[lvl(6)],obs:[lvl(8)],upgrade:[lvl(5),[MAP3D,'Mapa 3D: vacía una máquina']]};
 function practice(k){const p=mode==='eks'&&PRACTICE[k];return p?'<dt>Practícalo</dt><dd>'+p.map(x=>'<a href="'+x[0]+'" target="_blank" rel="noopener">'+x[1]+'</a>').join(' · ')+'</dd>':'';}
