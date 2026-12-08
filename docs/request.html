@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}a{color:#6fb3ff}</style>
+<style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}a{color:#97b0c4}</style>
 <title>Path of a request</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,8 +11,8 @@
 <style>
 /* Layout: the request path as an isometric line of hops on the left, fault controls and diagnosis on the right; one column under 980px. Same dark console look as the isometric cluster. */
 :root{
-  --bg:#121416; --panel:#191c1f; --line:#2a2f34; --fg:#e8ebee; --muted:#98a1a9; --tag:#0e1012;
-  --ok:#5fd39a; --bad:#ff7a6b; --pkt:#6fb3ff; --warn:#f0c35e;
+  --bg:#121212; --panel:#232323; --line:#3a3a3a; --fg:#f1f1f1; --muted:#a0a0a0; --tag:#1a1a1a;
+  --ok:#97b0c4; --bad:#fafafa; --pkt:#97b0c4; --warn:#d9d9d9;
   --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme:dark;
@@ -29,20 +29,20 @@ header h1{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:
 header p{margin:4px 0 0;color:var(--muted);max-width:72ch}
 .stage{flex:1;min-height:0;position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
 .stage svg{display:block;width:100%;height:100%;user-select:none}
-.term{font-family:var(--mono);font-size:12px;background:#0b0c0e;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:96px;white-space:pre-wrap;overflow-wrap:anywhere;color:#cfd5da}
+.term{font-family:var(--mono);font-size:12px;background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:96px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d4d4}
 .term .p{color:var(--muted)} .term .ok{color:var(--ok)} .term .bad{color:var(--bad)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
 .card h2{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 .seg{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;width:max-content;max-width:100%}
 .seg button{font:inherit;font-size:13px;background:transparent;color:var(--muted);border:0;padding:6px 12px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:#262b30;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:#2b2b2b;color:var(--fg)}
 .faults{display:flex;flex-direction:column;gap:4px;margin-top:10px}
 .faults label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start;padding:5px 6px;border-radius:6px;cursor:pointer}
-.faults label:hover{background:#1f2327}
+.faults label:hover{background:#232323}
 .faults small{display:block;color:var(--muted);font-size:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-button.act{font-family:var(--sans);font-size:13px;background:#22262a;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
-button.act.primary{background:var(--pkt);border-color:var(--pkt);color:#0b1520;font-weight:600}
+button.act{font-family:var(--sans);font-size:13px;background:#2a2a2a;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button.act.primary{background:var(--pkt);border-color:var(--pkt);color:#0f161c;font-weight:600}
 button.act:disabled{opacity:.45;cursor:default}
 .score{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .detail .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -58,19 +58,26 @@ button.act:disabled{opacity:.45;cursor:default}
 <style>
 /* shared top navigation, the same on every page */
 :root{--labnav-h:46px}
-.labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0e1012;border-bottom:1px solid #2a2f34;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#98a1a9;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
+.labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0f0f0f;border-bottom:1px solid #2e2e2e;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#a0a0a0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
 .labnav::-webkit-scrollbar{display:none}
-.labnav .brand{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#e8ebee;white-space:nowrap}
+.labnav .brand{font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
 .labnav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:100%}
 .labnav li{display:flex}
-.labnav a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
-.labnav a:hover{color:#e8ebee}
-.labnav a[aria-current="page"]{color:#e8ebee;border-bottom-color:#e8ebee}
-.labnav .end{margin-left:auto;display:flex;gap:4px;height:100%;align-items:center}
-.labnav .end span{padding:0 10px;white-space:nowrap;color:#6b737a}
-.labnav a:focus-visible{outline:2px solid #6fb3ff;outline-offset:-4px}
+.labnav ul a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.labnav a:hover{color:#f1f1f1}
+.labnav ul a[aria-current="page"]{color:#f1f1f1;border-bottom-color:#97b0c4}
+.labnav .end{margin-left:auto;display:flex;gap:14px;height:100%;align-items:center}
+.labnav .end>a{color:inherit;text-decoration:none;white-space:nowrap}
+.labnav .lang{display:flex;border:1px solid #3a3a3a;border-radius:6px;overflow:hidden}
+.labnav .lang a{color:#a0a0a0;text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;padding:6px 9px}
+.labnav .lang a[aria-current="true"]{background:hsl(206 28% 68% / .16);color:#97b0c4}
+.labnav a:focus-visible{outline:2px solid #97b0c4;outline-offset:-2px}
 </style>
-<nav class="labnav" aria-label="Lab pages"><span class="brand">Kubernetes levels lab</span><ul><li><a href="index.html">3D cluster</a></li><li><a href="request.html" aria-current="page">Path of a request</a></li><li><a href="cluster.es.html">Cluster in layers (ES)</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.md">Lab on GitHub ↗</a><a href="request.es.html" hreflang="es">Español</a></div></nav>
+<nav class="labnav" aria-label="Lab pages"><span class="brand">Kubernetes levels lab</span><ul><li><a href="index.html">3D cluster</a></li><li><a href="request.html" aria-current="page">Path of a request</a></li><li><a href="cluster.html">Cluster in layers</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.md">Lab on GitHub ↗</a><div class="lang" role="group" aria-label="Language"><a href="request.es.html" hreflang="es" lang="es">ES</a><a href="request.html" hreflang="en" lang="en" aria-current="true">EN</a></div></div></nav>
+<script>
+/* remember the language picked in the switch; the root page follows it */
+document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('lab-lang',a.hreflang)}catch(e){}}));
+</script>
 <div class="wrap">
   <div class="left">
     <header>
@@ -189,10 +196,10 @@ function box(x, y, z, w, d, h, c) {
   return `<polygon points="${pts(l)}" fill="${c.left}" ${s}/><polygon points="${pts(r)}" fill="${c.right}" ${s}/><polygon points="${pts(t)}" fill="${c.top}" ${s}/>`;
 }
 const plate = (x, y, w, d, fill, stroke, dash = '') => `<polygon points="${pts([[x, y, 0], [x + w, y, 0], [x + w, y + d, 0], [x, y + d, 0]])}" fill="${fill}" stroke="${stroke}" stroke-width="1"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-function tag(x, y, z, text, color = '#c9ced3', lift = 30, sub = '') {
+function tag(x, y, z, text, color = '#cecece', lift = 30, sub = '') {
   const [sx, sy] = P(x, y, z);
   const w = Math.max(text.length * 6.7, sub.length * 5.9) + 16, h = sub ? 32 : 18;
-  return `<g pointer-events="none"><line x1="${sx}" y1="${sy}" x2="${sx}" y2="${sy - lift + h / 2}" stroke="${color}"/><rect x="${(sx - w / 2).toFixed(1)}" y="${(sy - lift - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="3" fill="#0e1012" stroke="${color}"/><text x="${sx.toFixed(1)}" y="${(sy - lift - h / 2 + 13).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="11" fill="#e8ebee" letter-spacing=".4">${esc(text.toUpperCase())}</text>${sub ? `<text x="${sx.toFixed(1)}" y="${(sy - lift - h / 2 + 27).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="9.5" fill="#98a1a9">${esc(sub)}</text>` : ''}</g>`;
+  return `<g pointer-events="none"><line x1="${sx}" y1="${sy}" x2="${sx}" y2="${sy - lift + h / 2}" stroke="${color}"/><rect x="${(sx - w / 2).toFixed(1)}" y="${(sy - lift - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="3" fill="#1a1a1a" stroke="${color}"/><text x="${sx.toFixed(1)}" y="${(sy - lift - h / 2 + 13).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="11" fill="#f1f1f1" letter-spacing=".4">${esc(text.toUpperCase())}</text>${sub ? `<text x="${sx.toFixed(1)}" y="${(sy - lift - h / 2 + 27).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="9.5" fill="#a0a0a0">${esc(sub)}</text>` : ''}</g>`;
 }
 const corners = [];
 for (const [x, y] of [[-1.2, 3.4], [X(7) + 3.4, Y(7) - 1.2], [-1.2, -1.2], [X(7) + 3.4, Y(7) + 3.4]]) for (const z of [0, 4]) corners.push(P(x, y, z));
@@ -202,36 +209,36 @@ $('scene').setAttribute('viewBox', `${minX.toFixed(0)} ${minY.toFixed(0)} ${(max
 let grid = '';
 for (let x = -1; x <= 23; x++) { const a = P(x, -21), b = P(x, 3); grid += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }
 for (let y = -21; y <= 3; y++) { const a = P(-1, y), b = P(23, y); grid += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }
-grid = `<g stroke="#1d2125">${grid}</g>`;
+grid = `<g stroke="#212121">${grid}</g>`;
 
-const NEUTRAL = { top: '#3a3f45', left: '#24282c', right: '#2d3237', stroke: '#9aa3ab' };
-const RED = { top: '#5a2c28', left: '#331a18', right: '#41211e', stroke: '#ff7a6b' };
-const BLUE = { top: '#2c4a66', left: '#1a2b3b', right: '#223749', stroke: '#6fb3ff' };
-const GREEN = { top: '#2a5240', left: '#183026', right: '#1f3d30', stroke: '#5fd39a' };
+const NEUTRAL = { top: '#404040', left: '#282828', right: '#323232', stroke: '#a2a2a2' };
+const RED = { top: '#414141', left: '#262626', right: '#303030', stroke: '#fafafa' };
+const BLUE = { top: '#354c5d', left: '#1f2c36', right: '#273744', stroke: '#97b0c4' };
+const GREEN = { top: '#3e3e3e', left: '#242424', right: '#2e2e2e', stroke: '#97b0c4' };
 
 function hopTop(i) { return [X(i) + 1.1, Y(i) + 1.1, HOPS[i].h]; }
 const band = (a, b, fill, stroke, dash = '') => { const m = 0.5, u0 = X(a) - Y(a) - 2.2 - m, u1 = X(b) - Y(b) + 2.2 + m, v0 = -m, v1 = 4.4 + m; const w = (u, v) => [(u + v) / 2, (v - u) / 2, 0]; return `<polygon points="${pts([w(u0, v0), w(u1, v0), w(u1, v1), w(u0, v1)])}" fill="${fill}" stroke="${stroke}" stroke-width="1"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`; };
 function render() {
   let s = grid;
-  s += band(0, 1, 'rgba(255,255,255,0.02)', '#30363c', '4 4');
-  s += band(2, 2, 'rgba(240,195,94,0.04)', '#5b5236');
-  s += band(3, 7, 'rgba(111,179,255,0.035)', '#2e3d4d');
-  s += band(5, 7, 'rgba(111,179,255,0.05)', '#3c5268', '3 3');
+  s += band(0, 1, 'rgba(255,255,255,0.02)', '#363636', '4 4');
+  s += band(2, 2, 'rgba(217,217,217,0.04)', '#484848');
+  s += band(3, 7, 'rgba(151,176,196,0.035)', '#2c404f');
+  s += band(5, 7, 'rgba(151,176,196,0.05)', '#3b5569', '3 3');
   /* wire */
   for (let i = 0; i < HOPS.length - 1; i++) {
     const a = P(X(i) + 1.1, Y(i) + 1.1, 0.02), b = P(X(i + 1) + 1.1, Y(i + 1) + 1.1, 0.02);
-    s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#3d444b" stroke-width="2"/>`;
+    s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#444444" stroke-width="2"/>`;
   }
   HOPS.forEach((h, i) => {
     let c = NEUTRAL;
     if (broken === i) c = RED;
     else if (anim && anim.reached >= i && anim.dir === 1 && broken === null) c = BLUE;
     if (anim && anim.done && anim.ok && i <= anim.maxReach) c = GREEN;
-    if (selHop === i && c === NEUTRAL) c = { ...NEUTRAL, stroke: '#e8ebee' };
+    if (selHop === i && c === NEUTRAL) c = { ...NEUTRAL, stroke: '#f1f1f1' };
     s += `<g data-hop="${i}" style="cursor:pointer">${box(X(i), Y(i), 0, 2.2, 2.2, h.h, c)}</g>`;
   });
   if (mode === 'explore' && fault.id === 'netpol') {
-    s += `<polygon points="${pts([[X(4.5) - 0.5, Y(4.5) - 0.5, 0], [X(4.5) + 2.7, Y(4.5) + 2.7, 0], [X(4.5) + 2.7, Y(4.5) + 2.7, 2.6], [X(4.5) - 0.5, Y(4.5) - 0.5, 2.6]])}" fill="rgba(255,122,107,0.14)" stroke="#ff7a6b" stroke-dasharray="4 3"/>`;
+    s += `<polygon points="${pts([[X(4.5) - 0.5, Y(4.5) - 0.5, 0], [X(4.5) + 2.7, Y(4.5) + 2.7, 0], [X(4.5) + 2.7, Y(4.5) + 2.7, 2.6], [X(4.5) - 0.5, Y(4.5) - 0.5, 2.6]])}" fill="rgba(250,250,250,0.14)" stroke="#fafafa" stroke-dasharray="4 3"/>`;
   }
   /* packet */
   if (anim && anim.pos) {
@@ -241,11 +248,11 @@ function render() {
   }
   if (broken !== null) {
     const [x, y, z] = hopTop(broken); const [sx, sy] = P(x, y, z + 0.2);
-    s += `<g stroke="#ff7a6b" stroke-width="3" stroke-linecap="round"><line x1="${sx - 9}" y1="${sy - 9}" x2="${sx + 9}" y2="${sy + 9}"/><line x1="${sx + 9}" y1="${sy - 9}" x2="${sx - 9}" y2="${sy + 9}"/></g>`;
+    s += `<g stroke="#fafafa" stroke-width="3" stroke-linecap="round"><line x1="${sx - 9}" y1="${sy - 9}" x2="${sx + 9}" y2="${sy + 9}"/><line x1="${sx + 9}" y1="${sy - 9}" x2="${sx - 9}" y2="${sy + 9}"/></g>`;
   }
-  HOPS.forEach((h, i) => { s += tag(X(i) + 1.1, Y(i) + 1.1, 2.6, h.name, broken === i ? '#ff7a6b' : '#c9ced3', i % 2 ? 78 : 34, h.kind); });
+  HOPS.forEach((h, i) => { s += tag(X(i) + 1.1, Y(i) + 1.1, 2.6, h.name, broken === i ? '#fafafa' : '#cecece', i % 2 ? 78 : 34, h.kind); });
   const ftag = (a, b, t, c) => { const m = (a + b) / 2; const [sx, sy] = P(X(m) + 1.1, Y(m) + 4.4, 0); return `<text x="${sx.toFixed(1)}" y="${(sy + 4).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono,ui-monospace,Menlo,monospace" font-size="10.5" fill="${c}" letter-spacing=".6">${esc(t.toUpperCase())}</text>`; };
-  s += ftag(0, 1, 'Internet', '#7d868e') + ftag(2, 2, 'AWS', '#a8996a') + ftag(3, 4, 'EKS cluster', '#6f8eaa') + ftag(5, 7, 'namespace shop', '#6f8eaa');
+  s += ftag(0, 1, 'Internet', '#868686') + ftag(2, 2, 'AWS', '#898989') + ftag(3, 4, 'EKS cluster', '#6c91ad') + ftag(5, 7, 'namespace shop', '#6c91ad');
   $('scene').innerHTML = s;
 }
 

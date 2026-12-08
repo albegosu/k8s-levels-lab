@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Un cluster por capas</title>
 <meta name="claude:search" content="Recorrido en dieciséis pasos, con zoom y simulación de picos de tráfico, que construye un cluster de contenedores en AWS, en EKS o en ECS, con una tienda inventada, dibujado en isométrico monocromo. Cada paso añade una pieza: orquestador, zonas, balanceador, namespaces, autoescalado, datos, red, permisos, secretos, despliegue, observabilidad, copias y actualizaciones, con las herramientas de plataforma que corren en el cluster, y por qué elegir Kubernetes frente a ECS. Termina con una lista de lo que revisar con un cliente y permite simular la caída de una máquina o una zona.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* escena isométrica monocroma con un solo acento; historia arriba, ficha flotante sobre la escena */
-:root{color-scheme:dark;--canvas:#121212;--surface:#232323;--map:#212121;--text:#f1f1f1;--muted:#a0a0a0;--faint:#7d7d7d;--line:#3a3a3a;--border:#424242;--right:#464646;--structure:hsl(0 0% 63% / .72);--accent:hsl(206 28% 68%);--accent-wash:hsl(206 28% 68% / .16);--body:Switzer,"Helvetica Neue",Arial,sans-serif;--head:"Strichpunkt Sans",Switzer,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+:root{color-scheme:dark;--canvas:#121212;--surface:#232323;--map:#212121;--text:#f1f1f1;--muted:#a0a0a0;--faint:#7d7d7d;--line:#3a3a3a;--border:#424242;--right:#464646;--structure:hsl(0 0% 63% / .72);--accent:hsl(206 28% 68%);--accent-wash:hsl(206 28% 68% / .16);--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--head:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--canvas);color:var(--text);font:14px/1.5 var(--body)}
@@ -21,7 +24,7 @@ body{margin:0;background:var(--canvas);color:var(--text);font:14px/1.5 var(--bod
 .stepnav{display:flex;gap:8px}
 .stepnav #next{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .label{font:400 11px var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--faint)}
-h1{font:500 22px/1.2 var(--head);margin:0 0 4px;text-wrap:balance}
+h1{font:600 15px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px;text-wrap:balance}
 h2{font:500 20px/1.3 var(--head);margin:0 0 8px;text-wrap:balance}
 h3{font:500 14px/1.3 var(--body);margin:0 0 6px}
 p{margin:0 0 8px}
@@ -41,7 +44,7 @@ button[aria-pressed="true"],.dots button[aria-current="step"]{background:var(--a
 .problem{color:var(--text);border-left:2px solid var(--accent);padding-left:10px}
 .bar{display:flex;flex-direction:column;gap:10px}
 .bar select{flex:1;min-width:0}
-.bar .label{width:92px;flex:none}
+.bar .label{width:112px;flex:none}
 .bar .group{flex-wrap:nowrap}
 .bar label.group{display:flex;width:100%}
 [hidden]{display:none!important}
@@ -110,24 +113,31 @@ a{color:var(--accent)}
 .dot{fill:var(--accent)}
 .sg{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
 </style>
+</head>
+<body>
 <style>
 /* shared top navigation, the same on every page */
 :root{--labnav-h:46px}
-.labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0e1012;border-bottom:1px solid #2a2f34;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#98a1a9;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
+.labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0f0f0f;border-bottom:1px solid #2e2e2e;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#a0a0a0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
 .labnav::-webkit-scrollbar{display:none}
-.labnav .brand{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#e8ebee;white-space:nowrap}
+.labnav .brand{font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
 .labnav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:100%}
 .labnav li{display:flex}
-.labnav a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
-.labnav a:hover{color:#e8ebee}
-.labnav a[aria-current="page"]{color:#e8ebee;border-bottom-color:#e8ebee}
-.labnav .end{margin-left:auto;display:flex;gap:4px;height:100%;align-items:center}
-.labnav .end span{padding:0 10px;white-space:nowrap;color:#6b737a}
-.labnav a:focus-visible{outline:2px solid #6fb3ff;outline-offset:-4px}
+.labnav ul a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.labnav a:hover{color:#f1f1f1}
+.labnav ul a[aria-current="page"]{color:#f1f1f1;border-bottom-color:#97b0c4}
+.labnav .end{margin-left:auto;display:flex;gap:14px;height:100%;align-items:center}
+.labnav .end>a{color:inherit;text-decoration:none;white-space:nowrap}
+.labnav .lang{display:flex;border:1px solid #3a3a3a;border-radius:6px;overflow:hidden}
+.labnav .lang a{color:#a0a0a0;text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;padding:6px 9px}
+.labnav .lang a[aria-current="true"]{background:hsl(206 28% 68% / .16);color:#97b0c4}
+.labnav a:focus-visible{outline:2px solid #97b0c4;outline-offset:-2px}
 </style>
-</head>
-<body>
-<nav class="labnav" aria-label="Páginas del lab"><span class="brand">Kubernetes por niveles</span><ul><li><a href="es.html">Clúster 3D</a></li><li><a href="request.es.html">Recorrido de una petición</a></li><li><a href="cluster.es.html" aria-current="page">Cluster por capas</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md">Lab en GitHub ↗</a><span>Solo en español</span></div></nav>
+<nav class="labnav" aria-label="Páginas del lab"><span class="brand">Kubernetes por niveles</span><ul><li><a href="es.html">Clúster 3D</a></li><li><a href="request.es.html">Recorrido de una petición</a></li><li><a href="cluster.es.html" aria-current="page">Cluster por capas</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md">Lab en GitHub ↗</a><div class="lang" role="group" aria-label="Idioma"><a href="cluster.es.html" hreflang="es" lang="es" aria-current="true">ES</a><a href="cluster.html" hreflang="en" lang="en">EN</a></div></div></nav>
+<script>
+/* remember the language picked in the switch; the root page follows it */
+document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('lab-lang',a.hreflang)}catch(e){}}));
+</script>
 <main class="app">
 <header class="top">
   <div><h1>Un cluster por capas</h1><p class="muted sub">Una tienda inventada en AWS, construida pieza a pieza, con las herramientas habituales de una plataforma Kubernetes. Cada paso añade una pieza al dibujo y dice qué problema resuelve.</p></div>
