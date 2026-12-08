@@ -2,19 +2,23 @@
 
 [English](README.md)
 
-Un laboratorio práctico de Kubernetes, desde cero hasta operar una plataforma EKS de producción, en diez niveles. Todo corre en local con [kind](https://kind.sigs.k8s.io/). Los manifiestos copian los patrones de una plataforma real: GitOps con Argo CD, Gateway API con Envoy, External Secrets, node pools al estilo Karpenter y kube-prometheus-stack.
+Kubernetes es el sistema que reparte las aplicaciones entre muchas máquinas, las vigila y las vuelve a arrancar cuando fallan. Cuesta entenderlo porque casi todo lo que maneja son órdenes, no cosas que se ven. Este repositorio sirve para verlo y para practicarlo: unas páginas interactivas para entender las piezas sin instalar nada, y un laboratorio en diez niveles que corre en tu ordenador.
 
-El nivel 5 reproduce un incidente real: el rolling update de un DaemonSet se atasca porque el nodo está lleno de requests. Lo arreglas con cordon, drain y uncordon, y luego lo evitas con overprovisioning.
+¿Una palabra que no conoces? Está en el [glosario](GLOSARIO.md), con el nivel donde se practica.
 
-## Elige tu camino
+## Empieza aquí
 
-| Si quieres… | Empieza por | Necesitas |
+| Si eres… | Empieza por | Necesitas |
 | --- | --- | --- |
-| Aprender Kubernetes desde cero y operarlo como un equipo de plataforma | [Niveles 1–10](#niveles), en orden. Del 1 al 4 son los fundamentos; del 5 al 9, trabajo de plataforma; el 10, una plataforma de inferencia de LLM | El clúster kind de abajo |
-| Preparar el examen CKAD | [Pista CKAD](ckad/README.es.md). Haz antes los niveles 1–4 si `kubectl` es nuevo para ti | El clúster kind de abajo |
-| Entender cómo se sirven y se operan los LLM: qué GPU necesita un modelo, cuántos usuarios aguanta, qué vigilar y sobre qué alertar | [Notas de inferencia](inference/README.es.md), en orden | Un navegador y Python 3; un servidor de modelos local para los ejemplos con `curl` |
+| **Alguien no técnico** que quiere entender qué es un clúster: ventas, producto, dirección | [Un clúster por capas](https://albegosu.github.io/k8s-levels-lab/cluster.es.html): 16 pasos que montan una tienda en AWS pieza a pieza. Después, el [clúster 3D](https://albegosu.github.io/k8s-levels-lab/es.html) | Un navegador |
+| **Técnico, pero nuevo en Kubernetes** | El [nivel 1](level-1/README.es.md) con el [clúster 3D](https://albegosu.github.io/k8s-levels-lab/es.html) abierto al lado, y los niveles 2 a 4 en orden | Docker y el clúster de [Arrancar](#arrancar) |
+| **Alguien que ya despliega en Kubernetes** y quiere operarlo como un equipo de plataforma | Los [niveles 5 a 9](#niveles): nodos, GitOps, almacenamiento, observabilidad y diagnóstico | Lo mismo |
+| **Quien prepara el examen CKAD** | La [pista CKAD](ckad/README.es.md). Haz antes los niveles 1 a 4 si `kubectl` es nuevo para ti | Lo mismo |
+| **Quien quiere entender cómo se sirven los LLM**: qué GPU necesita un modelo, cuántos usuarios aguanta, qué vigilar | Las [notas de inferencia](inference/README.es.md), en orden, y el [nivel 10](level-10/README.es.md) | Un navegador y Python 3 |
 
-Los tres caminos son independientes: puedes hacer las notas de inferencia sin el clúster, y la pista CKAD sin los niveles si ya dominas lo básico.
+Los caminos son independientes: las páginas y las notas de inferencia no necesitan el clúster.
+
+Para quien ya conoce el ecosistema: los manifiestos copian los patrones de una plataforma EKS de producción (GitOps con Argo CD, Gateway API con Envoy, External Secrets, node pools al estilo Karpenter y kube-prometheus-stack), y el nivel 5 reproduce un incidente real, un DaemonSet atascado porque el nodo está lleno de requests.
 
 ## Niveles
 

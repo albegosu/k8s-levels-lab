@@ -2,19 +2,23 @@
 
 [Español](README.es.md)
 
-A hands-on Kubernetes lab, from zero to running a production-style EKS platform, in ten levels. Everything runs locally on [kind](https://kind.sigs.k8s.io/). The manifests copy the patterns of a real platform: GitOps with Argo CD, Gateway API with Envoy, External Secrets, Karpenter-style node pools and kube-prometheus-stack.
+Kubernetes is the system that spreads applications across many machines, watches them and starts them again when they fail. It is hard to grasp because almost everything it handles is an instruction, not something you can see. This repository is for seeing it and practising it: interactive pages to understand the pieces without installing anything, and a ten-level lab that runs on your computer.
 
-Level 5 reproduces a real incident: a DaemonSet rollout gets stuck because the node is full of resource requests, and you fix it with cordon, drain and uncordon, then prevent it with overprovisioning.
+A word you do not know? It is in the [glossary](GLOSSARY.md), with the level where you practise it.
 
-## Choose your path
+## Start here
 
-| If you want to… | Start here | Needs |
+| If you are… | Start with | You need |
 | --- | --- | --- |
-| Learn Kubernetes from zero and run it like a platform team | [Levels 1–10](#levels), in order. 1–4 are the basics, 5–9 are platform work, 10 is an LLM inference platform | The kind cluster below |
-| Prepare the CKAD exam | [CKAD track](ckad/README.md). Do levels 1–4 first if `kubectl` is new to you | The kind cluster below |
-| Understand how LLMs are served and operated: which GPU a model needs, how many users it takes, what to watch and alert on | [Inference notes](inference/README.md), in order | A browser and Python 3; a local model server for the `curl` examples |
+| **Not technical** and want to understand what a cluster is: sales, product, management | [A cluster in layers](https://albegosu.github.io/k8s-levels-lab/cluster.html): 16 steps that build a shop on AWS piece by piece. Then the [3D cluster](https://albegosu.github.io/k8s-levels-lab/) | A browser |
+| **Technical, but new to Kubernetes** | [Level 1](level-1/README.md) with the [3D cluster](https://albegosu.github.io/k8s-levels-lab/) open next to it, then levels 2 to 4 in order | Docker and the cluster from [Start](#start) |
+| **Already deploying to Kubernetes** and want to run it like a platform team | [Levels 5 to 9](#levels): nodes, GitOps, storage, observability and diagnosis | The same |
+| **Preparing the CKAD exam** | The [CKAD track](ckad/README.md). Do levels 1 to 4 first if `kubectl` is new to you | The same |
+| **Curious about how LLMs are served**: which GPU a model needs, how many users it takes, what to watch | The [inference notes](inference/README.md), in order, and [level 10](level-10/README.md) | A browser and Python 3 |
 
-The three paths are independent: you can do the inference notes without the cluster, and the CKAD track without the levels if you already know the basics.
+The paths are independent: the pages and the inference notes do not need the cluster.
+
+For those who already know the ecosystem: the manifests copy the patterns of a production EKS platform (GitOps with Argo CD, Gateway API with Envoy, External Secrets, Karpenter-style node pools and kube-prometheus-stack), and level 5 reproduces a real incident, a DaemonSet stuck because the node is full of resource requests.
 
 ## Levels
 
