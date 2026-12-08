@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--canvas);color:var(--text);font:14px/1.5 var(--body)}
-.app{height:100vh;display:flex;flex-direction:column;gap:14px;padding:18px 24px;max-width:1680px;margin:0 auto}
+.app{height:calc(100vh - var(--labnav-h));display:flex;flex-direction:column;gap:14px;padding:18px 24px;max-width:1680px;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap}
 .top .sub{font-size:13px;max-width:92ch;margin:0}
 .layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(330px,400px) 1fr;gap:16px}
@@ -110,11 +110,27 @@ a{color:var(--accent)}
 .dot{fill:var(--accent)}
 .sg{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
 </style>
+<style>
+/* shared top navigation, the same on every page */
+:root{--labnav-h:46px}
+.labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0e1012;border-bottom:1px solid #2a2f34;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#98a1a9;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
+.labnav::-webkit-scrollbar{display:none}
+.labnav .brand{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#e8ebee;white-space:nowrap}
+.labnav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:100%}
+.labnav li{display:flex}
+.labnav a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.labnav a:hover{color:#e8ebee}
+.labnav a[aria-current="page"]{color:#e8ebee;border-bottom-color:#e8ebee}
+.labnav .end{margin-left:auto;display:flex;gap:4px;height:100%;align-items:center}
+.labnav .end span{padding:0 10px;white-space:nowrap;color:#6b737a}
+.labnav a:focus-visible{outline:2px solid #6fb3ff;outline-offset:-4px}
+</style>
 </head>
 <body>
+<nav class="labnav" aria-label="Páginas del lab"><span class="brand">Kubernetes por niveles</span><ul><li><a href="es.html">Clúster 3D</a></li><li><a href="request.es.html">Recorrido de una petición</a></li><li><a href="cluster.es.html" aria-current="page">Cluster por capas</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md">Lab en GitHub ↗</a><span>Solo en español</span></div></nav>
 <main class="app">
 <header class="top">
-  <div><h1>Un cluster por capas</h1><p class="muted sub">Una tienda inventada en AWS, construida pieza a pieza, con las herramientas habituales de una plataforma Kubernetes. Cada paso añade una pieza al dibujo y dice qué problema resuelve. Para ver Kubernetes por dentro y practicarlo: el <a href="es.html">mapa 3D</a>, el <a href="request.es.html">camino de una petición</a> y el <a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md" target="_blank" rel="noopener">lab por niveles</a>.</p></div>
+  <div><h1>Un cluster por capas</h1><p class="muted sub">Una tienda inventada en AWS, construida pieza a pieza, con las herramientas habituales de una plataforma Kubernetes. Cada paso añade una pieza al dibujo y dice qué problema resuelve.</p></div>
   <nav class="nav" aria-label="Pasos"><div class="dots" id="dots"></div></nav>
 </header>
 <div class="layout">
