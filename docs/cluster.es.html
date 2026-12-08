@@ -9,9 +9,19 @@
 /* escena isométrica monocroma con un solo acento; historia arriba, ficha flotante sobre la escena */
 :root{color-scheme:dark;--canvas:#121212;--surface:#232323;--map:#212121;--text:#f1f1f1;--muted:#a0a0a0;--faint:#7d7d7d;--line:#3a3a3a;--border:#424242;--right:#464646;--structure:hsl(0 0% 63% / .72);--accent:hsl(206 28% 68%);--accent-wash:hsl(206 28% 68% / .16);--body:Switzer,"Helvetica Neue",Arial,sans-serif;--head:"Strichpunkt Sans",Switzer,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--canvas);color:var(--text);font:14px/1.5 var(--body);padding:24px 16px}
-main{max-width:1240px;margin:0 auto}
-h1{font:500 24px/1.2 var(--head);margin:0 0 4px;text-wrap:balance}
+html,body{height:100%}
+body{margin:0;background:var(--canvas);color:var(--text);font:14px/1.5 var(--body)}
+.app{height:100vh;display:flex;flex-direction:column;gap:14px;padding:18px 24px;max-width:1680px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap}
+.top .sub{font-size:13px;max-width:92ch;margin:0}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(330px,400px) 1fr;gap:16px}
+.side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:6px;scrollbar-width:thin}
+.right{min-height:0;display:flex;flex-direction:column;gap:12px}
+.layout>*{min-width:0}
+.stepnav{display:flex;gap:8px}
+.stepnav #next{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.label{font:400 11px var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--faint)}
+h1{font:500 22px/1.2 var(--head);margin:0 0 4px;text-wrap:balance}
 h2{font:500 20px/1.3 var(--head);margin:0 0 8px;text-wrap:balance}
 h3{font:500 14px/1.3 var(--body);margin:0 0 6px}
 p{margin:0 0 8px}
@@ -21,28 +31,39 @@ button,select{font:inherit;color:var(--text);background:var(--surface);border:1p
 button:hover{border-color:var(--muted)}
 button:focus-visible,select:focus-visible,.b[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button[aria-pressed="true"],.dots button[aria-current="step"]{background:var(--accent-wash);border-color:var(--accent);color:var(--accent)}
-.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 12px}
+.nav{display:flex}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
-.dots button{width:34px;padding:6px 0;font-variant-numeric:tabular-nums}
-.story{background:var(--surface);border-radius:12px;padding:16px 20px;margin-bottom:12px}
-.story p{max-width:78ch;font-size:15px}
+.dots button{width:32px;padding:5px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.dots button.seen{color:var(--muted)}
+.story{background:var(--surface);border-radius:12px;padding:16px 18px}
+.story p{font-size:14.5px;line-height:1.55}
+.story p:last-child{margin-bottom:0}
 .problem{color:var(--text);border-left:2px solid var(--accent);padding-left:10px}
-.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:0 0 10px}
+.bar{display:flex;flex-direction:column;gap:10px}
+.bar select{flex:1;min-width:0}
+.bar .label{width:92px;flex:none}
+.bar .group{flex-wrap:nowrap}
+.bar label.group{display:flex;width:100%}
+[hidden]{display:none!important}
 .group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-#status{border-left:3px solid var(--line);padding:4px 12px;margin-bottom:10px;color:var(--muted)}
+#status{border-left:3px solid var(--line);padding:4px 12px;color:var(--muted);font-size:13px}
 #status.bad{border-color:var(--text);color:var(--text)}
 #status.warn{border-color:var(--accent);color:var(--text)}
-.stage{position:relative}
-.scene{background:var(--map);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
-.scene svg{display:block;width:100%;min-width:760px;height:auto}
-#info{position:absolute;top:12px;left:12px;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13px}
+.stage{position:relative;flex:1;min-height:0}
+#map,.scene{height:100%}
+.scene{background:var(--map);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.scene svg{display:block;width:100%;height:100%}
+#checklist{flex:none;max-height:42%;overflow-y:auto;scrollbar-width:thin}
+#checklist:empty{display:none}
+#info{position:absolute;top:12px;left:12px;width:300px;max-height:calc(100% - 24px);overflow-y:auto;box-shadow:0 8px 24px rgb(0 0 0 / .35);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13px}
 #info[hidden]{display:none}
 .zoom{position:absolute;top:12px;right:12px;display:flex;gap:4px}
 .zoom button{padding:2px 10px;background:var(--map)}
 .scene svg{cursor:grab;touch-action:none}
 .scene svg.dragging{cursor:grabbing}
 #info button{position:absolute;top:8px;right:8px;padding:2px 8px}
-@media(max-width:760px){#info{position:static;width:auto;margin-top:8px}}
+@media(max-width:999px){.app{height:auto}.layout{grid-template-columns:1fr}.side{overflow:visible;padding:0}.stage{flex:none;height:64vh}#checklist{max-height:none}}
+@media(max-width:640px){.app{padding:14px}#info{position:static;width:auto;max-height:none;margin-top:8px;box-shadow:none}.stage{height:auto}.scene{height:56vh}}
 dt{font-size:11px;color:var(--faint);margin-top:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px}
 dd{margin:0}
 a{color:var(--accent)}
@@ -52,7 +73,7 @@ a{color:var(--accent)}
 .piece.sel{background:var(--accent);border-color:var(--accent);color:#10161b}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
 .legend i{display:inline-block;width:12px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid var(--structure)}
-.check{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:14px}
+.check{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
 .check section{background:var(--surface);border-radius:12px;padding:12px 14px}
 .check ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
 .check li{margin-bottom:4px}
@@ -77,7 +98,7 @@ a{color:var(--accent)}
 .grid line{stroke:var(--border);stroke-opacity:.35;stroke-width:.6}
 .cap{font:400 9px var(--mono);letter-spacing:.7px;text-transform:uppercase;fill:var(--faint);pointer-events:none}
 .cap.down{fill:#fafafa}
-.code{font:500 9px var(--mono);text-transform:uppercase;fill:var(--text);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.code{font:500 8px var(--mono);letter-spacing:.2px;text-transform:uppercase;paint-order:stroke;stroke:var(--map);stroke-width:2.5px;stroke-linejoin:round;fill:var(--text);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .code.dim{fill:var(--faint)}
 .chip rect{fill:var(--map);stroke:var(--structure);stroke-width:1}
 .chip text{font:400 9px var(--mono);letter-spacing:.4px;text-transform:uppercase;fill:var(--text);text-anchor:middle;dominant-baseline:central}
@@ -91,29 +112,32 @@ a{color:var(--accent)}
 </style>
 </head>
 <body>
-<main>
-<h1>Un cluster por capas</h1>
-<p class="muted">Una tienda inventada en AWS, construida pieza a pieza, con las herramientas habituales de una plataforma Kubernetes. Cada paso añade una pieza al dibujo y dice qué problema resuelve. Para ver Kubernetes por dentro y practicarlo: el <a href="es.html">mapa 3D</a>, el <a href="request.es.html">camino de una petición</a> y el <a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md" target="_blank" rel="noopener">lab por niveles</a>.</p>
-<nav class="nav" aria-label="Pasos">
-  <button id="prev">Anterior</button>
-  <div class="dots" id="dots"></div>
-  <button id="next">Siguiente</button>
-</nav>
-<section class="story" id="story" aria-live="polite"></section>
-<div class="bar">
-  <div class="group" role="group" aria-label="Orquestador"><button id="m-eks">EKS</button><button id="m-ecs">ECS</button></div>
-  <label class="group" for="fail">Rompe algo <select id="fail"></select></label>
-  <div class="group" role="group" aria-label="Momento"><button id="t-0">Al instante</button><button id="t-1">Minutos después</button></div>
-  <button id="traffic" aria-pressed="false" hidden>Más tráfico</button>
+<main class="app">
+<header class="top">
+  <div><h1>Un cluster por capas</h1><p class="muted sub">Una tienda inventada en AWS, construida pieza a pieza, con las herramientas habituales de una plataforma Kubernetes. Cada paso añade una pieza al dibujo y dice qué problema resuelve. Para ver Kubernetes por dentro y practicarlo: el <a href="es.html">mapa 3D</a>, el <a href="request.es.html">camino de una petición</a> y el <a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md" target="_blank" rel="noopener">lab por niveles</a>.</p></div>
+  <nav class="nav" aria-label="Pasos"><div class="dots" id="dots"></div></nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <section class="story" id="story" aria-live="polite"></section>
+    <div class="stepnav"><button id="prev">Anterior</button><button id="next">Siguiente</button></div>
+    <div class="bar">
+      <div class="group" role="group" aria-label="Orquestador"><span class="label">Orquestador</span><button id="m-eks">EKS</button><button id="m-ecs">ECS</button><button id="traffic" aria-pressed="false" hidden>Más tráfico</button></div>
+      <label class="group" for="fail"><span class="label">Rompe algo</span><select id="fail"></select></label>
+      <div class="group" role="group" aria-label="Momento" id="tgroup"><span class="label">Momento</span><button id="t-0">Al instante</button><button id="t-1">Minutos después</button></div>
+    </div>
+    <div id="status" role="status"></div>
+    <div id="pieces"></div>
+  </aside>
+  <section class="right">
+    <div class="stage">
+      <div id="map"></div>
+      <div class="zoom" role="group" aria-label="Zoom"><button id="z-in" aria-label="Acercar" title="Acercar">+</button><button id="z-out" aria-label="Alejar" title="Alejar">−</button><button id="z-fit" title="Ver toda la escena">Ajustar</button></div>
+      <aside id="info" aria-live="polite" hidden></aside>
+    </div>
+    <div id="checklist"></div>
+  </section>
 </div>
-<div id="status" role="status"></div>
-<div class="stage">
-  <div id="map"></div>
-  <div class="zoom" role="group" aria-label="Zoom"><button id="z-in" aria-label="Acercar" title="Acercar">+</button><button id="z-out" aria-label="Alejar" title="Alejar">−</button><button id="z-fit" title="Ver toda la escena">Ajustar</button></div>
-  <aside id="info" aria-live="polite" hidden></aside>
-</div>
-<div id="pieces"></div>
-<div id="checklist"></div>
 </main>
 <script>
 let mode='eks',step=0,fail='none',after=0,sel=null,traffic=0,cam={k:1,x:0,y:0};
@@ -395,7 +419,8 @@ function render(){
 
  items.sort((x,y)=>x.o-y.o);
  const back=items.filter(x=>x.o<6000).map(x=>x.s).join(''),front=items.filter(x=>x.o>=6000).map(x=>x.s).join('');
- const pad=28,vb=[B[0]-pad,B[2]-pad-20,B[1]-B[0]+pad*2+40,B[3]-B[2]+pad*2+30];
+ const pad=28,vb=[B[0]-pad,B[2]-pad-20,B[1]-B[0]+pad*2+40,B[3]-B[2]+pad*2+30],MW=600,MH=360;
+ if(vb[2]<MW){vb[0]-=(MW-vb[2])/2;vb[2]=MW;}if(vb[3]<MH){vb[1]-=(MH-vb[3])/2;vb[3]=MH;}
  $('map').innerHTML='<div class="scene"><svg viewBox="'+vb.map(v=>v.toFixed(0)).join(' ')+'" role="img" aria-label="Escena isométrica del cluster" id="svg"><defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="hsl(0 0% 63%)" stroke-width="0.6" stroke-opacity="0.3"/></pattern><pattern id="hatchStrong" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#fafafa" stroke-width="0.8" stroke-opacity="0.35"/></pattern></defs><g id="cam" transform="'+camT(vb)+'"><g class="grid">'+g.join('')+'</g>'+back+lines.join('')+front+caps.join('')+chips.join('')+'</g></svg></div>';
  lastVb=vb;
 
@@ -409,12 +434,13 @@ function render(){
  $('story').innerHTML='<div class="eyebrow">Paso '+(step+1)+' de '+STEPS.length+'</div><h2>'+S.t+'</h2><p>'+val(S.d)+'</p>'
   +(S.p?'<p class="problem">'+S.p+'</p>':'')+(val(S.try)?'<p class="muted">'+val(S.try)+'</p>':'');
  $('checklist').innerHTML=step===STEPS.length-1?checklist():step===WHY_STEP?why():'';
- $('dots').innerHTML=STEPS.map((s,i)=>'<button data-s="'+i+'" title="'+s.t+'" aria-label="Paso '+(i+1)+': '+s.t+'"'+(i===step?' aria-current="step"':'')+'>'+(i+1)+'</button>').join('');
+ $('dots').innerHTML=STEPS.map((s,i)=>'<button data-s="'+i+'" title="'+s.t+'" aria-label="Paso '+(i+1)+': '+s.t+'"'+(i===step?' aria-current="step"':(i<step?' class="seen"':''))+'>'+(i+1)+'</button>').join('');
  $('prev').disabled=step===0;
- $('next').textContent=step<STEPS.length-1?'Siguiente: '+STEPS[step+1].t:'Fin';
+ $('next').textContent=step<STEPS.length-1?'Siguiente: '+STEPS[step+1].t:'Fin';$('next').disabled=step===STEPS.length-1;$('next').title=$('next').textContent;
  status(nodes);
  ['eks','ecs'].forEach(m=>$('m-'+m).setAttribute('aria-pressed',mode===m));
  [0,1].forEach(t=>$('t-'+t).setAttribute('aria-pressed',after===t));
+ $('tgroup').hidden=fail==='none';
  $('traffic').hidden=step<6;$('traffic').setAttribute('aria-pressed',!!traffic);
 }
 
@@ -447,7 +473,7 @@ const WHY_NOT=[
  'Cargas sencillas en Fargate, sin máquinas que gestionar y sin herramientas que mantener.'
 ];
 const WHY_COST=['Actualizar el control plane, las máquinas y las herramientas varias veces al año.','Mantener las herramientas de plataforma: Argo CD, Karpenter, observabilidad, secretos.','Aprender un modelo con más piezas.','El control plane de EKS cuesta unos 0,10 $ por hora, unos 73 $ al mes por cluster.'];
-function why(){return '<div class="eyebrow" style="margin-top:18px">Por qué Kubernetes</div><div class="check">'
+function why(){return '<div class="eyebrow">Por qué Kubernetes</div><div class="check">'
  +WHY.map(w=>'<section><h3>'+w[0]+'</h3><p class="muted" style="font-size:13px">'+w[1]+'</p></section>').join('')+'</div>'
  +'<div class="check"><section><h3>Lo que cuesta</h3><ul>'+WHY_COST.map(x=>'<li>'+x+'</li>').join('')+'</ul><p style="font-size:13px;margin-top:8px">Esto es lo que asume un equipo de plataforma.</p></section>'
  +'<section><h3>Cuándo ECS es mejor</h3><ul>'+WHY_NOT.map(x=>'<li>'+x+'</li>').join('')+'</ul></section></div>';}
@@ -457,7 +483,7 @@ const lvl=n=>[LAB+'level-'+n+'/README.es.md','Nivel '+n+' del lab'];
 const PRACTICE={web:[lvl(2),[MAP3D,'Mapa 3D: escala y despliega']],api:[lvl(2),[MAP3D,'Mapa 3D: escala y despliega']],cp:[[MAP3D,'Mapa 3D: el control plane por dentro'],lvl(1)],entry:[lvl(3),[REQ,'Camino de una petición']],dns:[[REQ,'Camino de una petición']],alb:[[REQ,'Camino de una petición']],path:[[REQ,'Camino de una petición']],svc:[lvl(3)],ns:[lvl(1)],platform:[lvl(6)],scale:[lvl(5),[MAP3D,'Mapa 3D: Karpenter añade un nodo']],redis:[lvl(7),lvl(2)],disk:[lvl(7)],sg:[lvl(3)],who:[lvl(4)],approle:[lvl(4)],secrets:[lvl(4)],deploy:[lvl(6)],obs:[lvl(8)],upgrade:[lvl(5),[MAP3D,'Mapa 3D: vacía una máquina']]};
 function practice(k){const p=mode==='eks'&&PRACTICE[k];return p?'<dt>Practícalo</dt><dd>'+p.map(x=>'<a href="'+x[0]+'" target="_blank" rel="noopener">'+x[1]+'</a>').join(' · ')+'</dd>':'';}
 
-function checklist(){return '<div class="eyebrow" style="margin-top:18px">Qué revisar con un cliente</div><div class="check">'+CHECK.map(c=>'<section><h3>'+c[0]+'</h3><ul>'+val(c[1]).map(x=>'<li>'+x+'</li>').join('')+'</ul></section>').join('')+'</div>';}
+function checklist(){return '<div class="eyebrow">Qué revisar con un cliente</div><div class="check">'+CHECK.map(c=>'<section><h3>'+c[0]+'</h3><ul>'+val(c[1]).map(x=>'<li>'+x+'</li>').join('')+'</ul></section>').join('')+'</div>';}
 
 function options(){
  const nm=names(),o=[['none','Nada']];
@@ -491,7 +517,7 @@ $('z-in').onclick=()=>zoomBy(1.3);
 $('z-out').onclick=()=>zoomBy(1/1.3);
 $('z-fit').onclick=()=>{cam={k:1,x:0,y:0};applyCam();};
 let drag=null;
-$('map').addEventListener('pointerdown',e=>{const svg=e.target.closest('svg');if(!svg||e.target.closest('[data-k]'))return;const r=svg.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,s:lastVb[2]/r.width,moved:false};svg.classList.add('dragging');svg.setPointerCapture(e.pointerId);});
+$('map').addEventListener('pointerdown',e=>{const svg=e.target.closest('svg');if(!svg||e.target.closest('[data-k]'))return;const r=svg.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,s:Math.max(lastVb[2]/r.width,lastVb[3]/r.height)/cam.k,moved:false};svg.classList.add('dragging');svg.setPointerCapture(e.pointerId);});
 $('map').addEventListener('pointermove',e=>{if(!drag)return;cam.x=drag.cx+(e.clientX-drag.x)*drag.s;cam.y=drag.cy+(e.clientY-drag.y)*drag.s;applyCam();});
 $('map').addEventListener('pointerup',e=>{if(!drag)return;drag=null;const svg=$('svg');if(svg)svg.classList.remove('dragging');});
 window.addEventListener('hashchange',fromHash);
