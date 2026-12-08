@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}a{color:#6fb3ff}</style>
+<style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}a{color:#97b0c4}</style>
 <title>Isometric Kubernetes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,8 +11,8 @@
 <style>
 /* Layout: isometric cluster on the left, concepts and controls on the right; one column under 960px. Single dark look, like a platform console. */
 :root{
-  --bg:#121416; --panel:#191c1f; --line:#2a2f34; --fg:#e8ebee; --muted:#98a1a9; --tag:#0e1012;
-  --web:#6fb3ff; --redis:#f0a35e; --logs:#b9a2f2; --dns:#a9b2ba; --warn:#ff7a6b;
+  --bg:#121212; --panel:#232323; --line:#3a3a3a; --fg:#f1f1f1; --muted:#a0a0a0; --tag:#1a1a1a;
+  --web:#97b0c4; --redis:#e0e0e0; --logs:#9a9a9a; --dns:#707070; --warn:#fafafa;
   --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme:dark;
@@ -33,7 +33,7 @@ header p{margin:4px 0 0;color:var(--muted);max-width:70ch}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
-.tip{position:absolute;pointer-events:none;background:var(--tag);border:1px solid #c9ced3;border-radius:4px;padding:6px 8px;font-family:var(--mono);font-size:11px;line-height:1.45;white-space:nowrap;z-index:2}
+.tip{position:absolute;pointer-events:none;background:var(--tag);border:1px solid #cecece;border-radius:4px;padding:6px 8px;font-family:var(--mono);font-size:11px;line-height:1.45;white-space:nowrap;z-index:2}
 .tip b{color:var(--fg);font-weight:600}
 .tip span{color:var(--muted)}
 .panel{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin}
@@ -52,13 +52,13 @@ header p{margin:4px 0 0;color:var(--muted);max-width:70ch}
 .group + .group{margin-top:12px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .label{font-size:12px;color:var(--muted)}
-button.act,select{font-family:var(--sans);font-size:13px;background:#22262a;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button.act,select{font-family:var(--sans);font-size:13px;background:#2a2a2a;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
 button.act:hover{border-color:var(--muted)}
 button.act:disabled{opacity:.4;cursor:default}
 button.act.ghost{background:transparent}
 :focus-visible{outline:2px solid var(--web);outline-offset:2px}
 .log{font-family:var(--mono);font-size:11px;line-height:1.55;max-height:220px;overflow:auto;margin:0;padding:0;list-style:none}
-.log li{display:grid;grid-template-columns:56px 74px minmax(0,1fr);gap:8px;color:var(--muted);padding:2px 0;border-bottom:1px solid #1f2327}
+.log li{display:grid;grid-template-columns:56px 74px minmax(0,1fr);gap:8px;color:var(--muted);padding:2px 0;border-bottom:1px solid #232323}
 .log li .r{color:var(--fg)}
 .log li.w .r{color:var(--warn)}
 .log li .m{overflow-wrap:anywhere}
@@ -68,19 +68,27 @@ button.act.ghost{background:transparent}
 <style>
 /* shared top navigation, the same on every page */
 :root{--labnav-h:46px}
-.labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0e1012;border-bottom:1px solid #2a2f34;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#98a1a9;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
+.labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0f0f0f;border-bottom:1px solid #2e2e2e;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#a0a0a0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
 .labnav::-webkit-scrollbar{display:none}
-.labnav .brand{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#e8ebee;white-space:nowrap}
+.labnav .brand{font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
 .labnav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:100%}
 .labnav li{display:flex}
-.labnav a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
-.labnav a:hover{color:#e8ebee}
-.labnav a[aria-current="page"]{color:#e8ebee;border-bottom-color:#e8ebee}
-.labnav .end{margin-left:auto;display:flex;gap:4px;height:100%;align-items:center}
-.labnav .end span{padding:0 10px;white-space:nowrap;color:#6b737a}
-.labnav a:focus-visible{outline:2px solid #6fb3ff;outline-offset:-4px}
+.labnav ul a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.labnav a:hover{color:#f1f1f1}
+.labnav ul a[aria-current="page"]{color:#f1f1f1;border-bottom-color:#97b0c4}
+.labnav .end{margin-left:auto;display:flex;gap:14px;height:100%;align-items:center}
+.labnav .end>a{color:inherit;text-decoration:none;white-space:nowrap}
+.labnav .lang{display:flex;border:1px solid #3a3a3a;border-radius:6px;overflow:hidden}
+.labnav .lang a{color:#a0a0a0;text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;padding:6px 9px}
+.labnav .lang a[aria-current="true"]{background:hsl(206 28% 68% / .16);color:#97b0c4}
+.labnav a:focus-visible{outline:2px solid #97b0c4;outline-offset:-2px}
 </style>
-<nav class="labnav" aria-label="Lab pages"><span class="brand">Kubernetes levels lab</span><ul><li><a href="index.html" aria-current="page">3D cluster</a></li><li><a href="request.html">Path of a request</a></li><li><a href="cluster.es.html">Cluster in layers (ES)</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.md">Lab on GitHub ↗</a><a href="es.html" hreflang="es">Español</a></div></nav>
+<nav class="labnav" aria-label="Lab pages"><span class="brand">Kubernetes levels lab</span><ul><li><a href="index.html" aria-current="page">3D cluster</a></li><li><a href="request.html">Path of a request</a></li><li><a href="cluster.html">Cluster in layers</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.md">Lab on GitHub ↗</a><div class="lang" role="group" aria-label="Language"><a href="es.html" hreflang="es" lang="es">ES</a><a href="index.html" hreflang="en" lang="en" aria-current="true">EN</a></div></div></nav>
+<script>
+/* remember the language picked in the switch; the root page follows it */
+document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('lab-lang',a.hreflang)}catch(e){}}));
+(function(){try{var l=localStorage.getItem('lab-lang');if(!l&&/^es\b/i.test(navigator.language||''))l='es';if(l==='es')location.replace('es.html'+location.hash);}catch(e){}})();
+</script>
 <div class="wrap">
   <div class="left">
     <header>
@@ -151,18 +159,18 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = 22, C = Math.cos(Math.PI / 6);
 const P = (x, y, z = 0) => [(x - y) * C * S, (x + y) * 0.5 * S - z * S];
 const pts = a => a.map(p => P(p[0], p[1], p[2]).map(n => n.toFixed(1)).join(',')).join(' ');
-const BG = '#121416';
+const BG = '#121212';
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const WL = {
-  web: { kind: 'Deployment', name: 'shop-web', ns: 'shop', color: '#6fb3ff' },
-  redis: { kind: 'StatefulSet', name: 'redis', ns: 'shop', color: '#f0a35e' },
-  logs: { kind: 'DaemonSet', name: 'log-agent', ns: 'observability', color: '#b9a2f2' },
-  dns: { kind: 'Deployment', name: 'coredns', ns: 'kube-system', color: '#a9b2ba' }
+  web: { kind: 'Deployment', name: 'shop-web', ns: 'shop', color: '#97b0c4' },
+  redis: { kind: 'StatefulSet', name: 'redis', ns: 'shop', color: '#e0e0e0' },
+  logs: { kind: 'DaemonSet', name: 'log-agent', ns: 'observability', color: '#9a9a9a' },
+  dns: { kind: 'Deployment', name: 'coredns', ns: 'kube-system', color: '#707070' }
 };
-const NEUTRAL = { top: '#3a3f45', left: '#24282c', right: '#2d3237', stroke: '#9aa3ab' };
+const NEUTRAL = { top: '#404040', left: '#282828', right: '#323232', stroke: '#a2a2a2' };
 const SLOTS = 9, DS_SLOT = 8;
 
 let nodes, pods, pvcs, events, uid, sel, rolling, dirty = true, t0 = Date.now();
@@ -407,14 +415,14 @@ function box(x, y, z, w, d, h, c, extra = '') {
 function plate(x, y, w, d, fill, stroke, z = 0, extra = '') {
   return `<polygon points="${pts([[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]])}" fill="${fill}" stroke="${stroke}" stroke-width="1"${extra}/>`;
 }
-function tag(x, y, z, text, color = '#c9ced3', lift = 26) {
+function tag(x, y, z, text, color = '#cecece', lift = 26) {
   const [sx, sy] = P(x, y, z);
   const w = text.length * 6.6 + 14;
-  return `<g pointer-events="none"><line x1="${sx}" y1="${sy}" x2="${sx}" y2="${sy - lift + 9}" stroke="${color}" stroke-width="1"/><rect x="${(sx - w / 2).toFixed(1)}" y="${(sy - lift - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="3" fill="#0e1012" stroke="${color}"/><text x="${sx.toFixed(1)}" y="${(sy - lift + 4).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="11" fill="#e8ebee" letter-spacing=".4">${esc(text.toUpperCase())}</text></g>`;
+  return `<g pointer-events="none"><line x1="${sx}" y1="${sy}" x2="${sx}" y2="${sy - lift + 9}" stroke="${color}" stroke-width="1"/><rect x="${(sx - w / 2).toFixed(1)}" y="${(sy - lift - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="3" fill="#1a1a1a" stroke="${color}"/><text x="${sx.toFixed(1)}" y="${(sy - lift + 4).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="11" fill="#f1f1f1" letter-spacing=".4">${esc(text.toUpperCase())}</text></g>`;
 }
 function podColors(p) {
   const base = WL[p.wl].color;
-  if (p.phase === 'Pending') return { top: '#4a2a27', left: '#2a1a18', right: '#36201e', stroke: '#ff7a6b', dash: true };
+  if (p.phase === 'Pending') return { top: '#393939', left: '#212121', right: '#2a2a2a', stroke: '#fafafa', dash: true };
   return { top: mix(base, BG, 0.25), left: mix(base, BG, 0.62), right: mix(base, BG, 0.45), stroke: mix(base, '#ffffff', 0.35) };
 }
 
@@ -428,7 +436,7 @@ $('scene').setAttribute('viewBox', `${minX.toFixed(0)} ${minY.toFixed(0)} ${(max
 let grid = '';
 for (let x = -10; x <= 31; x++) { const a = P(x, -5.5), b = P(x, 13.8); grid += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }
 for (let y = -5; y <= 13; y++) { const a = P(-10.5, y), b = P(31, y); grid += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }
-grid = `<g stroke="#1d2125" stroke-width="1">${grid}</g>`;
+grid = `<g stroke="#212121" stroke-width="1">${grid}</g>`;
 
 function render() {
   const c = CONCEPTS.find(x => x.id === sel);
@@ -437,22 +445,22 @@ function render() {
   let out = grid;
 
   /* zones and plates */
-  out += plate(-0.7, -0.7, 15.4, 12.6, 'rgba(111,179,255,0.025)', '#2a3036');
-  out += plate(15.3, -0.7, 15.4, 12.6, 'rgba(240,163,94,0.025)', '#2a3036');
-  out += plate(0, 8.2, 14, 2.6, 'rgba(255,255,255,0.03)', '#30363c');
-  out += plate(16, 8.2, 14, 2.6, 'rgba(255,255,255,0.03)', '#30363c');
+  out += plate(-0.7, -0.7, 15.4, 12.6, 'rgba(151,176,196,0.025)', '#303030');
+  out += plate(15.3, -0.7, 15.4, 12.6, 'rgba(224,224,224,0.025)', '#303030');
+  out += plate(0, 8.2, 14, 2.6, 'rgba(255,255,255,0.03)', '#363636');
+  out += plate(16, 8.2, 14, 2.6, 'rgba(255,255,255,0.03)', '#363636');
   const pend = pods.filter(p => p.phase === 'Pending');
-  out += `<g opacity="${op({ t: 'pend' })}">` + plate(-10, 8, 7, 5.6, pend.length ? 'rgba(255,122,107,0.06)' : 'rgba(255,255,255,0.02)', pend.length ? '#ff7a6b' : '#30363c', 0, ' stroke-dasharray="4 4"') + '</g>';
-  out += `<g opacity="${op({ t: 'cp' })}">` + plate(-10, 0, 7, 6, 'rgba(255,255,255,0.03)', '#3a4046') + '</g>';
-  out += `<g opacity="${op({ t: 'svc' })}">` + plate(13, -4.6, 4, 2.4, 'rgba(111,179,255,0.10)', '#6fb3ff') + '</g>';
+  out += `<g opacity="${op({ t: 'pend' })}">` + plate(-10, 8, 7, 5.6, pend.length ? 'rgba(250,250,250,0.06)' : 'rgba(255,255,255,0.02)', pend.length ? '#fafafa' : '#363636', 0, ' stroke-dasharray="4 4"') + '</g>';
+  out += `<g opacity="${op({ t: 'cp' })}">` + plate(-10, 0, 7, 6, 'rgba(255,255,255,0.03)', '#404040') + '</g>';
+  out += `<g opacity="${op({ t: 'svc' })}">` + plate(13, -4.6, 4, 2.4, 'rgba(151,176,196,0.10)', '#97b0c4') + '</g>';
 
   /* node slabs */
   for (const n of nodes) {
     const used = onNode(n).filter(live).length;
     out += `<g data-id="node:${n.id}" opacity="${(op({ t: 'node', n }) * n.a).toFixed(2)}" style="cursor:pointer">`;
     out += box(n.x, 0, 0, 6, 6, 0.5, NEUTRAL);
-    for (let s = 0; s < SLOTS; s++) { const [sx, sy] = slotPos(n, s); out += plate(sx - 0.1, sy - 0.1, 1.5, 1.5, 'none', '#4a5157', 0.5, s === DS_SLOT ? ' stroke-dasharray="2 3"' : ''); }
-    if (n.cordoned) out += plate(n.x, 0, 6, 6, 'url(#hatch)', '#ff7a6b', 0.5);
+    for (let s = 0; s < SLOTS; s++) { const [sx, sy] = slotPos(n, s); out += plate(sx - 0.1, sy - 0.1, 1.5, 1.5, 'none', '#505050', 0.5, s === DS_SLOT ? ' stroke-dasharray="2 3"' : ''); }
+    if (n.cordoned) out += plate(n.x, 0, 6, 6, 'url(#hatch)', '#fafafa', 0.5);
     out += '</g>';
   }
 
@@ -463,7 +471,7 @@ function render() {
     objs.push({ k: p.px + p.py + 1.3, s: `<g data-id="pod:${p.id}" opacity="${(Math.max(0, Math.min(1, p.a)) * op({ t: 'pod', p })).toFixed(2)}" style="cursor:pointer">${box(p.px, p.py, base + p.z, 1.3, 1.3, 1.3, podColors(p))}</g>` });
   }
   for (const [k, d] of Object.entries(pvcs)) {
-    objs.push({ k: d.x + d.y + 1.4, s: `<g data-id="disk:${k}" opacity="${op({ t: 'disk' })}">${box(d.x, d.y, 0, 1.4, 1.4, 0.45, { top: mix('#f0a35e', BG, 0.55), left: mix('#f0a35e', BG, 0.8), right: mix('#f0a35e', BG, 0.7), stroke: mix('#f0a35e', BG, 0.25) })}</g>` });
+    objs.push({ k: d.x + d.y + 1.4, s: `<g data-id="disk:${k}" opacity="${op({ t: 'disk' })}">${box(d.x, d.y, 0, 1.4, 1.4, 0.45, { top: mix('#e0e0e0', BG, 0.55), left: mix('#e0e0e0', BG, 0.8), right: mix('#e0e0e0', BG, 0.7), stroke: mix('#e0e0e0', BG, 0.25) })}</g>` });
   }
   const cpb = (id, x, y, w, d, h) => objs.push({ k: x + y + w, s: `<g data-id="cp:${id}" opacity="${op({ t: 'cp' })}">${box(x, y, 0, w, d, h, NEUTRAL)}</g>` });
   cpb('api', -9.4, 0.6, 3, 3, 2.4); cpb('etcd', -5.6, 0.6, 1.9, 1.9, 1.2); cpb('scheduler', -5.6, 3.2, 1.9, 1.9, 1.2); cpb('controllers', -9.4, 4.2, 3, 1.3, 1);
@@ -476,31 +484,31 @@ function render() {
   for (const p of pods) {
     if (p.wl !== 'redis' || !p.node || p.a < 0.3) continue;
     const d = pvcs[p.name]; const a = P(p.px + 0.65, p.py + 1.3, 0.5), b = P(d.x + 0.7, d.y + 0.7, 0.45);
-    links += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#f0a35e" stroke-dasharray="3 4" opacity="${0.55 * op({ t: 'disk' })}"/>`;
+    links += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#e0e0e0" stroke-dasharray="3 4" opacity="${0.55 * op({ t: 'disk' })}"/>`;
   }
   if (sel === 'svc') {
     const s0 = P(15, -3.4, 0.05);
     const g0 = P(7.6, -3.5, 0.7);
-    links += `<line x1="${g0[0]}" y1="${g0[1]}" x2="${s0[0]}" y2="${s0[1]}" stroke="#e8ebee" stroke-width="1.5" marker-end="url(#arrow)"/>`;
+    links += `<line x1="${g0[0]}" y1="${g0[1]}" x2="${s0[0]}" y2="${s0[1]}" stroke="#f1f1f1" stroke-width="1.5" marker-end="url(#arrow)"/>`;
     for (const p of pods) if (p.wl === 'web' && p.phase === 'Running' && p.a > 0.5) {
       const t = P(p.px + 0.65, p.py + 0.65, 1.8);
-      links += `<line x1="${s0[0]}" y1="${s0[1]}" x2="${t[0]}" y2="${t[1]}" stroke="#6fb3ff" stroke-dasharray="4 4" marker-end="url(#arrowb)"/>`;
+      links += `<line x1="${s0[0]}" y1="${s0[1]}" x2="${t[0]}" y2="${t[1]}" stroke="#97b0c4" stroke-dasharray="4 4" marker-end="url(#arrowb)"/>`;
     }
   }
   out += links;
 
   /* tags */
   let tags = '';
-  tags += tag(-6.5, 0, 2.6, 'Control plane · AWS', '#c9ced3', 34);
-  tags += tag(6.3, -4.8, 1.4, 'Gateway', '#c9ced3', 24);
-  tags += tag(15, -4.6, 0, 'Service shop-web', '#6fb3ff', 22);
+  tags += tag(-6.5, 0, 2.6, 'Control plane · AWS', '#cecece', 34);
+  tags += tag(6.3, -4.8, 1.4, 'Gateway', '#cecece', 24);
+  tags += tag(15, -4.6, 0, 'Service shop-web', '#97b0c4', 22);
   for (const n of nodes) {
     const used = onNode(n).filter(live).length;
-    tags += `<g opacity="${n.a.toFixed(2)}">` + tag(n.x + 3, 0, 0.5, `${n.id} · zone ${n.zone} · ${used}/${SLOTS}${n.cordoned ? ' · cordon' : ''}`, n.cordoned ? '#ff7a6b' : '#c9ced3', 46) + '</g>';
+    tags += `<g opacity="${n.a.toFixed(2)}">` + tag(n.x + 3, 0, 0.5, `${n.id} · zone ${n.zone} · ${used}/${SLOTS}${n.cordoned ? ' · cordon' : ''}`, n.cordoned ? '#fafafa' : '#cecece', 46) + '</g>';
   }
-  tags += tag(7, 10.8, 0, 'EBS · zone a', '#5b636a', 14);
-  tags += tag(23, 10.8, 0, 'EBS · zone b', '#5b636a', 14);
-  if (pend.length || sel === 'sched' || sel === 'drain') tags += tag(-6.5, 8, 0, `Pending · ${pend.length}`, pend.length ? '#ff7a6b' : '#5b636a', 18);
+  tags += tag(7, 10.8, 0, 'EBS · zone a', '#626262', 14);
+  tags += tag(23, 10.8, 0, 'EBS · zone b', '#626262', 14);
+  if (pend.length || sel === 'sched' || sel === 'drain') tags += tag(-6.5, 8, 0, `Pending · ${pend.length}`, pend.length ? '#fafafa' : '#626262', 18);
   if (c.tags) {
     const first = (pred) => pods.find(p => pred(p) && p.node && live(p));
     const groups = [];
@@ -511,14 +519,14 @@ function render() {
     for (const [wl, text] of groups) { const p = first(q => q.wl === wl); if (p) tags += tag(p.px + 0.65, p.py + 0.65, (p.node ? 0.5 : 0) + 1.3, text, WL[wl].color, 30); }
     if (c.tags === 'rs') {
       const hashes = [...new Set(pods.filter(p => p.wl === 'web' && live(p)).map(p => p.hash))];
-      hashes.forEach((h, i) => { const p = first(q => q.wl === 'web' && q.hash === h); if (p) tags += tag(p.px + 0.65, p.py + 0.65, 1.8, `ReplicaSet shop-web-${h}`, h === spec.web.hash ? '#6fb3ff' : '#98a1a9', 30 + i * 22); });
+      hashes.forEach((h, i) => { const p = first(q => q.wl === 'web' && q.hash === h); if (p) tags += tag(p.px + 0.65, p.py + 0.65, 1.8, `ReplicaSet shop-web-${h}`, h === spec.web.hash ? '#97b0c4' : '#a0a0a0', 30 + i * 22); });
     }
-    if (c.tags === 'sts') for (const k of Object.keys(pvcs)) tags += tag(pvcs[k].x + 0.7, pvcs[k].y + 0.7, 0.45, `pvc data-${k}`, '#f0a35e', 22);
+    if (c.tags === 'sts') for (const k of Object.keys(pvcs)) tags += tag(pvcs[k].x + 0.7, pvcs[k].y + 0.7, 0.45, `pvc data-${k}`, '#e0e0e0', 22);
   }
-  if (sel === 'pvc') for (const k of Object.keys(pvcs)) tags += tag(pvcs[k].x + 0.7, pvcs[k].y + 0.7, 0.45, `pvc data-${k} · zone ${pvcs[k].zone}`, '#f0a35e', 22);
+  if (sel === 'pvc') for (const k of Object.keys(pvcs)) tags += tag(pvcs[k].x + 0.7, pvcs[k].y + 0.7, 0.45, `pvc data-${k} · zone ${pvcs[k].zone}`, '#e0e0e0', 22);
   out += tags;
 
-  $('scene').innerHTML = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#ff7a6b" stroke-width="1.2" opacity=".45"/></pattern><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8ebee"/></marker><marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6fb3ff"/></marker></defs>` + out;
+  $('scene').innerHTML = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#fafafa" stroke-width="1.2" opacity=".45"/></pattern><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f1f1f1"/></marker><marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#97b0c4"/></marker></defs>` + out;
 }
 
 function renderHud() {
@@ -542,7 +550,7 @@ $('scene').addEventListener('mousemove', e => {
     html = `<b>pod/${esc(p.name)}</b><br><span>${WL[p.wl].kind} ${WL[p.wl].name} · ns ${WL[p.wl].ns}</span><br><span>node:</span> ${p.node || '—'} · <span>phase:</span> ${p.phase}`;
   } else if (kind === 'node') {
     const n = nodes.find(x => x.id === id);
-    html = `<b>node/${n.id}</b><br><span>${n.pool === 'system' ? 'node group system · on-demand' : 'NodePool default · spot'} · zone ${n.zone}</span><br><span>requests:</span> ${onNode(n).filter(live).length}/${SLOTS}${n.cordoned ? ' · <span style="color:#ff7a6b">SchedulingDisabled</span>' : ''}`;
+    html = `<b>node/${n.id}</b><br><span>${n.pool === 'system' ? 'node group system · on-demand' : 'NodePool default · spot'} · zone ${n.zone}</span><br><span>requests:</span> ${onNode(n).filter(live).length}/${SLOTS}${n.cordoned ? ' · <span style="color:#fafafa">SchedulingDisabled</span>' : ''}`;
   } else if (kind === 'disk') {
     html = `<b>pvc/data-${esc(id)}</b><br><span>EBS volume · zone ${pvcs[id].zone}</span>`;
   } else if (kind === 'cp') {
