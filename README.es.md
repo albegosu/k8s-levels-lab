@@ -37,9 +37,11 @@ Cada nivel tiene su `README.es.md`.
 
 La [pista CKAD](ckad/README.es.md) añade doce ejercicios contra reloj para lo que pide el examen y no cubren los niveles: CronJobs, sidecars nativos, SecurityContext, quotas, Ingress, Kustomize, Helm, canary, RBAC, CRDs y construir una imagen. Arranca uno con `./lab.sh drill <n>` y corrígelo con `./lab.sh drill <n> check`.
 
-## Dos mapas
+## Tres mapas
 
 **Verlo en 3D:** un [clúster isométrico interactivo](https://albegosu.github.io/k8s-levels-lab/es.html) donde puedes escalar, borrar pods, desplegar una versión nueva, hacer drain de un nodo y añadir uno de Karpenter, y ver cómo reacciona cada controlador. Es un único HTML en [`docs/`](docs/es.html), así que también puedes abrirlo en local. Lo acompaña el [recorrido de una petición](https://albegosu.github.io/k8s-levels-lab/request.es.html): sigue a `curl` por el DNS, el balanceador, Envoy, la HTTPRoute y el Service hasta el pod, con nueve averías que puedes activar y un modo de diagnóstico a ciegas.
+
+**Un clúster por capas:** un [recorrido en 16 pasos](https://albegosu.github.io/k8s-levels-lab/cluster.es.html) que construye una tienda en AWS pieza a pieza, en EKS o en ECS: zonas, red, permisos, secretos, despliegue, observabilidad y las herramientas de plataforma. Puedes tirar una máquina o una zona, simular un pico de tráfico, ver por qué elegir Kubernetes y cuándo ECS es mejor, y termina con lo que hay que revisar en un clúster. Cada pieza enlaza al nivel del lab donde se practica. Solo en español.
 
 Cómo funciona un clúster: todo pasa por la API. El control plane decide y los nodos ejecutan.
 

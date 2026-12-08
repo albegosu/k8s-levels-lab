@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un cluster por capas</title>
+<meta name="claude:search" content="Recorrido en dieciséis pasos, con zoom y simulación de picos de tráfico, que construye un cluster de contenedores en AWS, en EKS o en ECS, con una tienda inventada, dibujado en isométrico monocromo. Cada paso añade una pieza: orquestador, zonas, balanceador, namespaces, autoescalado, datos, red, permisos, secretos, despliegue, observabilidad, copias y actualizaciones, con las herramientas de plataforma que corren en el cluster, y por qué elegir Kubernetes frente a ECS. Termina con una lista de lo que revisar con un cliente y permite simular la caída de una máquina o una zona.">
+<style>
+/* escena isométrica monocroma con un solo acento; historia arriba, ficha flotante sobre la escena */
+:root{color-scheme:dark;--canvas:#121212;--surface:#232323;--map:#212121;--text:#f1f1f1;--muted:#a0a0a0;--faint:#7d7d7d;--line:#3a3a3a;--border:#424242;--right:#464646;--structure:hsl(0 0% 63% / .72);--accent:hsl(206 28% 68%);--accent-wash:hsl(206 28% 68% / .16);--body:Switzer,"Helvetica Neue",Arial,sans-serif;--head:"Strichpunkt Sans",Switzer,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:14px/1.5 var(--body);padding:24px 16px}
+main{max-width:1240px;margin:0 auto}
+h1{font:500 24px/1.2 var(--head);margin:0 0 4px;text-wrap:balance}
+h2{font:500 20px/1.3 var(--head);margin:0 0 8px;text-wrap:balance}
+h3{font:500 14px/1.3 var(--body);margin:0 0 6px}
+p{margin:0 0 8px}
+.muted{color:var(--muted)}
+.eyebrow{font:400 11px var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,select:focus-visible,.b[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"],.dots button[aria-current="step"]{background:var(--accent-wash);border-color:var(--accent);color:var(--accent)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 12px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots button{width:34px;padding:6px 0;font-variant-numeric:tabular-nums}
+.story{background:var(--surface);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.story p{max-width:78ch;font-size:15px}
+.problem{color:var(--text);border-left:2px solid var(--accent);padding-left:10px}
+.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:0 0 10px}
+.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#status{border-left:3px solid var(--line);padding:4px 12px;margin-bottom:10px;color:var(--muted)}
+#status.bad{border-color:var(--text);color:var(--text)}
+#status.warn{border-color:var(--accent);color:var(--text)}
+.stage{position:relative}
+.scene{background:var(--map);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.scene svg{display:block;width:100%;min-width:760px;height:auto}
+#info{position:absolute;top:12px;left:12px;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13px}
+#info[hidden]{display:none}
+.zoom{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.zoom button{padding:2px 10px;background:var(--map)}
+.scene svg{cursor:grab;touch-action:none}
+.scene svg.dragging{cursor:grabbing}
+#info button{position:absolute;top:8px;right:8px;padding:2px 8px}
+@media(max-width:760px){#info{position:static;width:auto;margin-top:8px}}
+dt{font-size:11px;color:var(--faint);margin-top:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px}
+dd{margin:0}
+a{color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.piece{font-size:13px;padding:4px 10px}
+.piece.on{border-color:var(--accent);color:var(--accent)}
+.piece.sel{background:var(--accent);border-color:var(--accent);color:#10161b}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid var(--structure)}
+.check{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:14px}
+.check section{background:var(--surface);border-radius:12px;padding:12px 14px}
+.check ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+.check li{margin-bottom:4px}
+/* svg */
+.b polygon{stroke:var(--structure);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.b .top{fill:var(--map)}.b .l{fill:var(--border)}.b .r{fill:var(--right)}
+.b .h{fill:url(#hatch);stroke:none}
+.b[data-k]{cursor:pointer}
+.b[data-k]:hover polygon{stroke:var(--text)}
+.b.on polygon{stroke:var(--accent);stroke-width:1.6}
+.b.on .top{fill:color-mix(in srgb,var(--accent) 18%,var(--map))}
+.b.sel polygon{stroke:var(--accent);stroke-width:2.6}
+.b.sel .top{fill:color-mix(in srgb,var(--accent) 30%,var(--map))}
+.b.down polygon{stroke:#fafafa;stroke-width:1.8}
+.b.down .top{fill:#3a3a3a}
+.b.new polygon{stroke:var(--accent);stroke-dasharray:4 3}
+.plate{fill:var(--border);fill-opacity:.45;stroke:var(--structure);stroke-opacity:.5;stroke-width:1;vector-effect:non-scaling-stroke}
+.plate.pub{fill-opacity:.7}
+.plate.float{fill-opacity:.35;stroke-dasharray:5 4;stroke-opacity:.8}
+.plate.on{fill:var(--accent-wash);fill-opacity:1;stroke:var(--accent);stroke-opacity:.9;stroke-width:2}
+.plate.down{stroke:#fafafa;stroke-opacity:1;stroke-width:2;fill:url(#hatchStrong);fill-opacity:1}
+.grid line{stroke:var(--border);stroke-opacity:.35;stroke-width:.6}
+.cap{font:400 9px var(--mono);letter-spacing:.7px;text-transform:uppercase;fill:var(--faint);pointer-events:none}
+.cap.down{fill:#fafafa}
+.code{font:500 9px var(--mono);text-transform:uppercase;fill:var(--text);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.code.dim{fill:var(--faint)}
+.chip rect{fill:var(--map);stroke:var(--structure);stroke-width:1}
+.chip text{font:400 9px var(--mono);letter-spacing:.4px;text-transform:uppercase;fill:var(--text);text-anchor:middle;dominant-baseline:central}
+.chip.on rect{stroke:var(--accent);stroke-width:1.6}.chip.on text{fill:var(--accent)}
+.chip.down rect{stroke:#fafafa;stroke-width:1.6}
+.chip{pointer-events:none}
+.link{stroke:var(--accent);stroke-width:1;stroke-dasharray:4 3;opacity:.8;vector-effect:non-scaling-stroke}
+.flow{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.dot{fill:var(--accent)}
+.sg{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
+</style>
+</head>
+<body>
+<main>
+<h1>Un cluster por capas</h1>
+<p class="muted">Una tienda inventada en AWS, construida pieza a pieza, con las herramientas habituales de una plataforma Kubernetes. Cada paso añade una pieza al dibujo y dice qué problema resuelve. Para ver Kubernetes por dentro y practicarlo: el <a href="es.html">mapa 3D</a>, el <a href="request.es.html">camino de una petición</a> y el <a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md" target="_blank" rel="noopener">lab por niveles</a>.</p>
+<nav class="nav" aria-label="Pasos">
+  <button id="prev">Anterior</button>
+  <div class="dots" id="dots"></div>
+  <button id="next">Siguiente</button>
+</nav>
+<section class="story" id="story" aria-live="polite"></section>
+<div class="bar">
+  <div class="group" role="group" aria-label="Orquestador"><button id="m-eks">EKS</button><button id="m-ecs">ECS</button></div>
+  <label class="group" for="fail">Rompe algo <select id="fail"></select></label>
+  <div class="group" role="group" aria-label="Momento"><button id="t-0">Al instante</button><button id="t-1">Minutos después</button></div>
+  <button id="traffic" aria-pressed="false" hidden>Más tráfico</button>
+</div>
+<div id="status" role="status"></div>
+<div class="stage">
+  <div id="map"></div>
+  <div class="zoom" role="group" aria-label="Zoom"><button id="z-in" aria-label="Acercar" title="Acercar">+</button><button id="z-out" aria-label="Alejar" title="Alejar">−</button><button id="z-fit" title="Ver toda la escena">Ajustar</button></div>
+  <aside id="info" aria-live="polite" hidden></aside>
+</div>
+<div id="pieces"></div>
+<div id="checklist"></div>
+</main>
+<script>
+let mode='eks',step=0,fail='none',after=0,sel=null,traffic=0,cam={k:1,x:0,y:0};
+const $=id=>document.getElementById(id);
+const val=x=>x&&typeof x==='object'&&!Array.isArray(x)?x[mode]:x;
+
+const NAMES={
+ eks:{entry:'Ingress tienda.com',web:'Deployment web',api:'Deployment api',svc:'Service api',redis:'StatefulSet redis',cp:'Control plane de Kubernetes',ns:'Namespace tienda',platform:'Herramientas de plataforma',scale:'Autoescalado (HPA y Karpenter)',disk:'Disco EBS de redis',dns:'DNS (Route 53)',alb:'Balanceador (ALB)',path:'Camino de una petición',nat:'NAT gateway',sg:'Security groups y NetworkPolicies',who:'Acceso de personas (Teleport)',approle:'Rol del pod (Pod Identity o IRSA)',noderole:'Rol de la máquina',secrets:'Secretos (External Secrets)',deploy:'Despliegue (Argo CD)',ecr:'ECR',iac:'Infraestructura (Terraform y Atlantis)',obs:'Observabilidad',backup:'Copias (Velero y CNPG)',upgrade:'Actualizaciones'},
+ ecs:{entry:'Regla del ALB tienda.com',web:'Service web',api:'Service api',svc:'Service Connect api',redis:'Service redis',cp:'Control plane de ECS',ns:'Separación (no hay namespaces)',platform:'Servicios gestionados de AWS',scale:'Autoescalado (Service Auto Scaling)',disk:'Disco EBS de la task',dns:'DNS (Route 53)',alb:'Balanceador (ALB)',path:'Camino de una petición',nat:'NAT gateway',sg:'Security groups',who:'Acceso de personas (IAM)',approle:'Task role',noderole:'Task execution role e instance role',secrets:'Secretos (Secrets Manager)',deploy:'Pipeline de despliegue',ecr:'ECR',iac:'Infraestructura (Terraform y Atlantis)',obs:'Observabilidad (CloudWatch)',backup:'Copias (AWS Backup)',upgrade:'Actualizaciones'}
+};
+
+const INFO={
+ web:{hl:['p:web'],eks:['Tu petición: quiero 2 copias de la web.','2 pods en máquinas distintas.'],ecs:['Tu petición: quiero 2 copias de la web.','2 tasks en máquinas distintas.']},
+ api:{hl:['p:api'],eks:['Tu petición: quiero varias copias de la API.','Pods repartidos entre máquinas y, cuando hay zonas, entre zonas. El reparto hay que pedirlo en la configuración.'],ecs:['Tu petición: quiero varias copias de la API.','Tasks repartidas entre máquinas y zonas según la estrategia de colocación.']},
+ cp:{hl:['m:cp'],eks:['El cerebro: guarda lo que pediste, decide dónde va cada copia y repone las que faltan.','Máquinas que opera AWS en varias zonas, en una cuenta suya. No las ves.'],ecs:['El cerebro de ECS: mantiene el número de tasks que pediste.','Un servicio de AWS. No hay nada que ver ni versión que actualizar.']},
+ entry:{hl:{eks:['alb','p:lb-controller','p:cert-manager','p:web'],ecs:['alb','m:acm','p:web']},eks:['La regla que dice a qué aplicación va tienda.com.','El AWS Load Balancer Controller (LBC) lee el Ingress y crea el balanceador; cert-manager (CERT) pone el certificado HTTPS. Muchos clusters usan Envoy Gateway en lugar de Ingress.'],ecs:['Una regla del balanceador que envía tienda.com a las tasks de web.','El balanceador, su regla y un certificado de ACM, creados normalmente con Terraform.']},
+ dns:{hl:{eks:['dns','alb','p:external-dns'],ecs:['dns','alb']},eks:['La agenda que traduce tienda.com a una dirección.','Un registro en Route 53 que apunta al balanceador. external-dns (XDNS) lo crea y lo mantiene solo.'],ecs:['La agenda que traduce tienda.com a una dirección.','Un registro en Route 53 que apunta al balanceador, creado con Terraform.']},
+ alb:{hl:['alb','p:web'],eks:['La puerta de entrada desde internet.','Un balanceador presente en las tres zonas que reparte las visitas entre las copias de web.'],ecs:['La puerta de entrada desde internet.','Un balanceador presente en las tres zonas que reparte las visitas entre las copias de web.']},
+ svc:{hl:{eks:['p:api','p:coredns'],ecs:['p:api','m:cloudmap']},eks:['Un nombre fijo para llamar a la API. No es un servidor.','CoreDNS (CDNS) traduce el nombre api a la dirección del Service, y cada máquina reparte las llamadas entre los pods vivos.'],ecs:['Un nombre fijo para llamar a la API desde otros servicios.','Un namespace de Cloud Map y un proxy junto a cada task que conoce las tasks vivas de api.']},
+ ns:{hl:{eks:['ns','p:web','p:api','p:redis'],ecs:['ns','m:cloudmap']},eks:['Una carpeta lógica que agrupa las piezas de una aplicación, un equipo o un entorno.','No ocupa sitio físico: sus pods están en cualquier máquina. Sobre el namespace se ponen permisos (RBAC), cuotas de CPU y memoria y reglas de red.'],ecs:['ECS no tiene namespaces.','Se separa con clusters distintos, cuentas de AWS distintas o permisos de IAM. Service Connect usa un namespace de Cloud Map, pero solo para los nombres.']},
+ platform:{hl:{eks:['platform','tools'],ecs:['managed']},eks:['Las herramientas con las que el equipo de plataforma opera el cluster, cada una en su namespace: argocd, monitoring, karpenter…','Pods en máquinas reservadas para la plataforma, separadas de las aplicaciones del cliente. El equipo de plataforma las instala, las vigila y las actualiza.'],ecs:['En ECS casi todo esto lo pone AWS como servicio.','CloudWatch, Secrets Manager, Cloud Map o Auto Scaling no corren en tus máquinas: son servicios de AWS que se configuran.']},
+ scale:{hl:{eks:['p:karpenter','p:metrics-server','nodes'],ecs:['m:autoscaling','nodes']},eks:['Cómo crece el cluster: más copias y más máquinas.','Cada pod pide CPU y memoria (requests). El HPA añade copias según el uso que mide metrics-server (METR). Si no caben, Karpenter (KARP) compra máquinas del tipo adecuado, spot u on-demand, y las devuelve cuando sobran.'],ecs:['Cómo crece el servicio: más tasks y más máquinas.','Cada task declara CPU y memoria. Service Auto Scaling añade tasks y el capacity provider añade instancias EC2. Con Fargate no hay máquinas que escalar.']},
+ redis:{hl:{eks:['p:redis','disk','p:cnpg'],ecs:['p:redis','disk']},eks:['Una pieza que guarda datos, con una sola copia.','1 pod y 1 disco EBS. El disco vive en una zona y no puede conectarse desde otra. Para Postgres se suele usar CloudNativePG (CNPG), que mantiene réplicas en otras zonas.'],ecs:['Una caché con una sola copia.','1 task con un disco propio. Al sustituir la task se crea un disco nuevo y vacío. Para datos importantes se usa RDS o ElastiCache.']},
+ disk:{hl:['disk','p:redis'],eks:['Donde redis guarda sus datos.','Un volumen EBS ligado a una zona.'],ecs:['Almacenamiento de la task de redis.','Un volumen EBS que se crea con la task y se borra con ella.']},
+ path:{hl:['dns','alb','p:web','p:api','p:redis'],eks:['El recorrido de un clic: DNS, balanceador, web, api y redis.','El DNS apunta al balanceador. El balanceador, en las subredes públicas, envía a los pods de web. web llama a api y api a redis, siempre por las subredes privadas.'],ecs:['El recorrido de un clic: DNS, balanceador, web, api y redis.','El DNS apunta al balanceador. El balanceador, en las subredes públicas, envía a las tasks de web. web llama a api y api a redis, siempre por las subredes privadas.']},
+ nat:{hl:['nat','nodes'],eks:['La salida a internet desde las subredes privadas. Permite salir, no entrar.','Un NAT gateway por zona en este ejemplo. Con uno solo, al caer su zona las demás pierden la salida.'],ecs:['La salida a internet desde las subredes privadas. Permite salir, no entrar.','Un NAT gateway por zona en este ejemplo. Con uno solo, al caer su zona las demás pierden la salida.']},
+ sg:{hl:['sg','alb','nodes'],eks:['Cortafuegos que dicen quién puede hablar con quién.','Los security groups filtran entre máquinas y balanceador. Las NetworkPolicies filtran entre pods: por ejemplo, que solo api pueda hablar con redis.'],ecs:['Cortafuegos que dicen quién puede hablar con quién.','Con red awsvpc, cada servicio tiene su propio security group: por ejemplo, redis solo admite a api.']},
+ who:{hl:{eks:['m:team','p:teleport-agent','m:cp'],ecs:['m:team','m:cp']},eks:['Quién del equipo puede entrar al cluster y qué puede hacer.','El equipo entra con Teleport (TELE): acceso por SSO y sesiones registradas. Kubernetes decide después qué puede hacer cada uno (RBAC), normalmente por namespace.'],ecs:['Quién del equipo puede mirar o cambiar el cluster.','Solo IAM: las políticas del usuario o del rol dicen qué acciones de ECS puede hacer.']},
+ approle:{hl:['approle','p:api'],eks:['Lo que la aplicación puede hacer en AWS, por ejemplo leer un bucket.','Un rol de IAM asociado a la cuenta de servicio de los pods de api. Así no hay claves guardadas en la aplicación.'],ecs:['Lo que la aplicación puede hacer en AWS, por ejemplo leer un bucket.','Un rol de IAM indicado en la task definition de api. Así no hay claves guardadas en la aplicación.']},
+ noderole:{hl:['noderole','nodes'],eks:['Lo que puede hacer la máquina, no la aplicación.','Un rol de IAM de las máquinas para unirse al cluster y descargar imágenes de ECR.'],ecs:['Lo que necesita ECS para arrancar tus tasks, separado de lo que puede hacer la aplicación.','El execution role descarga la imagen y entrega secretos al arrancar. El instance role permite a la máquina registrarse en el cluster.']},
+ secrets:{hl:{eks:['p:external-secrets','m:secrets','p:api'],ecs:['m:secrets','p:api']},eks:['Contraseñas y claves que necesita la aplicación.','External Secrets Operator (ESO) las copia desde 1Password o Secrets Manager a Kubernetes. Nunca van en Git.'],ecs:['Contraseñas y claves que necesita la aplicación.','La task definition apunta a Secrets Manager o Parameter Store y ECS las entrega al arrancar la task.']},
+ deploy:{hl:{eks:['m:github','m:ecr','p:argocd','p:web','p:api'],ecs:['m:github','m:ecr','p:web','p:api']},eks:['Cómo llega un cambio de la aplicación.','GitHub Actions construye la imagen y la sube a ECR. Argo CD (ARGO) ve el cambio en Git y lo aplica al cluster, sustituyendo los pods poco a poco.'],ecs:['Cómo llega un cambio de la aplicación.','GitHub Actions construye la imagen, la sube a ECR, registra una task definition nueva y actualiza el servicio, que sustituye las tasks poco a poco.']},
+ ecr:{hl:['m:ecr','nodes'],eks:['El almacén de imágenes: cada imagen es la aplicación empaquetada.','Cada máquina descarga de aquí la imagen antes de arrancar un pod.'],ecs:['El almacén de imágenes: cada imagen es la aplicación empaquetada.','Cada máquina descarga de aquí la imagen antes de arrancar una task.']},
+ iac:{hl:{eks:['m:github','p:atlantis','m:cp','vpc'],ecs:['m:github','m:cp','vpc']},eks:['Cómo cambia la infraestructura: red, cluster, roles, bases de datos.','Todo se describe en Terraform. Atlantis (ATLS) calcula el plan en cada pull request y lo aplica cuando se aprueba. Nada se cambia a mano en la consola.'],ecs:['Cómo cambia la infraestructura: red, cluster, roles, servicios.','Todo se describe en Terraform. Atlantis calcula el plan en cada pull request y lo aplica cuando se aprueba.']},
+ obs:{hl:{eks:['p:alloy','p:prometheus','p:loki','p:grafana','m:s3'],ecs:['m:cloudwatch']},eks:['Saber qué pasa: métricas, logs y alertas.','Grafana Alloy corre en cada máquina, uno por máquina (un DaemonSet), y recoge métricas y logs. Prometheus guarda las métricas, Loki los logs (en S3) y Grafana los enseña. Alertmanager avisa.'],ecs:['Saber qué pasa: métricas, logs y alertas.','CloudWatch recoge logs y métricas de las tasks (Container Insights) y sus alarmas avisan. No corre en tus máquinas.']},
+ backup:{hl:{eks:['p:velero','p:cnpg','m:s3','disk'],ecs:['m:awsbackup','disk']},eks:['Poder volver atrás si se pierde algo.','Velero (VELE) guarda los objetos del cluster y los discos; CNPG guarda Postgres en S3. Lo importante es haber probado la restauración.'],ecs:['Poder volver atrás si se pierde algo.','AWS Backup hace copias de discos y bases de datos. La definición de los servicios vive en Terraform.']},
+ upgrade:{hl:{eks:['m:cp','nodes','tools'],ecs:['nodes']},eks:['Mantener todo al día.','Kubernetes saca versión cada pocos meses y EKS la soporta un tiempo limitado. Hay que actualizar el control plane, las máquinas (AMI) y cada herramienta de la plataforma, en orden.'],ecs:['Mantener todo al día.','El control plane de ECS no tiene versión. Quedan las AMI de las instancias EC2 y el agente de ECS; con Fargate, ni eso.']}
+};
+
+const STEPS=[
+ {t:'Una máquina',hl:['nodes'],d:'Tu tienda son tres programas: web, lo que ve el cliente; api, la lógica; y redis, que guarda datos temporales. Cada uno va empaquetado en un contenedor (los cubos) y los tres corren en una máquina virtual de AWS, una instancia EC2 (el bloque).',p:'Si esa máquina se apaga, la tienda cae.',try:'Pruébalo: en «Rompe algo» elige la máquina y después «Minutos después».'},
+ {t:'Varias copias y un orquestador',hl:['m:cp','web','api','nodes'],d:{eks:'Pones dos máquinas y varias copias de cada programa. Ya no arrancas tú cada copia: le dices a un orquestador cuántas quieres y él las reparte y repone las que se caen. Ese cerebro es el control plane de Kubernetes; en EKS lo opera AWS (a la derecha). Cada copia se llama pod. Lo que pides flota encima: no son máquinas, son órdenes.',ecs:'Pones dos máquinas y varias copias de cada programa. Ya no arrancas tú cada copia: le dices a un orquestador cuántas quieres y él las reparte y repone las que se caen. Ese cerebro es el control plane de ECS, que opera AWS (a la derecha). Cada copia se llama task. Lo que pides flota encima: no son máquinas, son órdenes.'},p:'Las dos máquinas están en el mismo centro de datos. Si ese centro cae, caen las dos.',try:'Pulsa «Deployment api» arriba: las líneas bajan hasta sus copias.'},
+ {t:'Zonas',hl:['zones'],d:'Una región de AWS, aquí Irlanda (eu-west-1), tiene varias zonas de disponibilidad: centros de datos separados, con su propia electricidad y red. Repartes máquinas y copias entre tres zonas.',p:'Los clientes aún no saben a qué máquina ir, y las copias cambian de sitio cada vez que se recrean.',try:'Pruébalo: tira una zona entera.'},
+ {t:'Cómo llega el cliente',hl:{eks:['dns','alb','entry','p:lb-controller','p:external-dns','p:cert-manager','platform-nodes'],ecs:['dns','alb','entry','m:acm']},d:{eks:'El DNS traduce tienda.com a la dirección de un balanceador, que está en las tres zonas y reparte cada visita entre las copias de web. Tú lo describes con un Ingress, y tres herramientas lo hacen realidad: el AWS Load Balancer Controller crea el balanceador, external-dns el registro DNS y cert-manager el certificado HTTPS. Corren en máquinas aparte, las de plataforma.',ecs:'El DNS traduce tienda.com a la dirección de un balanceador, que está en las tres zonas y reparte cada visita entre las copias de web. Lo describes con una regla del balanceador, y el certificado HTTPS lo da ACM, un servicio de AWS.'},p:'web necesita llamar a api, pero cada copia de api tiene una dirección distinta que cambia al recrearse.'},
+ {t:'Cómo se encuentran los programas',hl:{eks:['svc','p:api','p:coredns'],ecs:['svc','p:api','m:cloudmap']},d:{eks:'Un Service es un nombre fijo, api, que siempre apunta a las copias vivas. No es una máquina: es una lista de direcciones que se actualiza sola. CoreDNS, el DNS interno del cluster, traduce ese nombre.',ecs:'Service Connect da a api un nombre fijo que siempre apunta a las tasks vivas, apoyado en Cloud Map. No es una máquina: es una lista de direcciones que se actualiza sola.'},p:'En el cluster ya conviven la tienda y las herramientas. ¿Cómo se separan?'},
+ {t:'Namespaces',hl:{eks:['ns','platform'],ecs:['ns']},d:{eks:'Un cluster lo comparten varias cosas: la tienda, otras aplicaciones y las herramientas de plataforma. Los namespaces son carpetas lógicas para separarlas. No son un sitio: los pods de un namespace están en cualquier máquina. Sobre cada namespace se ponen permisos, cuotas de CPU y memoria y reglas de red. Con un cliente se decide uno por aplicación y entorno, y quién puede tocar cada uno.',ecs:'ECS no tiene namespaces. Para separar aplicaciones o entornos se usan clusters distintos, cuentas de AWS distintas y permisos de IAM. Muchas de las herramientas que en EKS instala el equipo de plataforma, en ECS son servicios de AWS.'},p:'Cada copia necesita CPU y memoria. ¿Qué pasa cuando llega más tráfico del que cabe?',try:{eks:'Pulsa «Namespace tienda» y «Herramientas de plataforma»: un mismo namespace está repartido por varias máquinas.',ecs:''}},
+ {t:'Capacidad, escalado y coste',hl:{eks:['scale','p:karpenter','p:metrics-server'],ecs:['scale','m:autoscaling']},d:{eks:'Cada pod declara cuánta CPU y memoria necesita, y el orquestador lo coloca donde quepa. Con más tráfico, el autoescalado (HPA) añade copias; si no caben, Karpenter compra otra máquina y la devuelve cuando sobra. Las máquinas spot cuestan mucho menos, pero AWS puede retirarlas con dos minutos de aviso: valen para lo que aguanta perder una copia. Aquí está casi todo el ahorro.',ecs:'Cada task declara cuánta CPU y memoria necesita. Con más tráfico, Service Auto Scaling añade tasks y el capacity provider añade instancias EC2. Con Fargate pagas por task y no hay máquinas que gestionar, a cambio de un precio por unidad más alto.'},p:'redis guarda datos. Si su copia cambia de máquina, ¿qué pasa con ellos?',try:'Pruébalo: pulsa «Más tráfico».'},
+ {t:'Datos',hl:{eks:['redis','disk','p:cnpg'],ecs:['redis','disk']},d:{eks:'redis guarda sus datos en un disco de AWS (EBS). Un disco vive en una zona y solo se conecta a máquinas de esa zona. Por eso redis es un StatefulSet: una copia con nombre y disco propios. Para bases de datos Postgres se suele usar CloudNativePG (CNPG), que mantiene réplicas en otras zonas.',ecs:'redis guarda sus datos en un disco de AWS (EBS) que nace y muere con la task. Si la task se sustituye, el disco nuevo empieza vacío. Las bases de datos suelen ir fuera, en RDS.'},p:'Aún no hemos dicho qué partes se ven desde internet y cuáles no.',try:'Pruébalo: tira la zona b, donde está redis, y después solo la máquina de redis.'},
+ {t:'Red privada',hl:['vpc','nat','sg','alb'],d:{eks:'Todo vive en una red privada (VPC), partida en subredes por zona. En las públicas solo está el balanceador; las máquinas están en las privadas, sin entrada desde internet. Para salir usan un NAT. Los security groups filtran entre máquinas, y las NetworkPolicies entre pods.',ecs:'Todo vive en una red privada (VPC), partida en subredes por zona. En las públicas solo está el balanceador; las máquinas están en las privadas, sin entrada desde internet. Para salir usan un NAT. Los security groups filtran el tráfico, uno por servicio.'},p:'Falta decir quién puede tocar todo esto.',try:'Pulsa «Camino de una petición».'},
+ {t:'Permisos y acceso',hl:{eks:['who','approle','noderole','p:teleport-agent'],ecs:['who','approle','noderole']},d:{eks:'Hay tres tipos de permiso: el de las personas, el de la aplicación (por ejemplo, para leer un bucket) y el de la máquina (para unirse al cluster y descargar imágenes). En AWS son roles de IAM. Las personas del equipo entran con Teleport, con SSO y sesiones registradas, y Kubernetes decide qué puede hacer cada uno.',ecs:'Hay tres tipos de permiso: el de las personas, el de la aplicación (por ejemplo, para leer un bucket) y el que necesita ECS para arrancar tus tasks. En AWS todo son roles de IAM.'},p:'La aplicación necesita contraseñas. ¿Dónde se guardan?'},
+ {t:'Secretos',hl:{eks:['secrets','p:external-secrets','m:secrets'],ecs:['secrets','m:secrets']},d:{eks:'Las contraseñas no van en Git ni en el código. Se guardan en 1Password o en Secrets Manager, y External Secrets Operator las copia al cluster para que la aplicación las lea.',ecs:'Las contraseñas no van en Git ni en el código. Se guardan en Secrets Manager o Parameter Store, y ECS las entrega a la task al arrancar.'},p:'¿Cómo llega una versión nueva de la tienda, o un cambio en la red?'},
+ {t:'Cómo llega un cambio',hl:{eks:['deploy','iac','m:ecr','m:github','p:argocd','p:atlantis'],ecs:['deploy','iac','m:ecr','m:github']},d:{eks:'Dos caminos, los dos por Git. La aplicación: GitHub Actions construye la imagen y la sube a ECR, y Argo CD aplica el cambio al cluster poco a poco. La infraestructura: se describe en Terraform y Atlantis la aplica cuando se aprueba el pull request. Nada se cambia a mano.',ecs:'Dos caminos, los dos por Git. La aplicación: GitHub Actions construye la imagen, la sube a ECR y actualiza el servicio. La infraestructura: se describe en Terraform y Atlantis la aplica cuando se aprueba el pull request.'},p:'Si algo falla, ¿cómo te enteras?'},
+ {t:'Ver qué pasa',hl:{eks:['obs','p:alloy','p:prometheus','p:loki','p:grafana','m:s3'],ecs:['obs','m:cloudwatch']},d:{eks:'Grafana Alloy corre en cada máquina, una copia por máquina (un DaemonSet), y recoge métricas y logs. Prometheus guarda las métricas, Loki los logs y Grafana los enseña. Las alertas avisan cuando algo se sale de lo normal.',ecs:'CloudWatch recoge logs y métricas de las tasks, y sus alarmas avisan cuando algo se sale de lo normal. No corre en tus máquinas: es un servicio de AWS.'},p:'¿Y si se pierde algo, o una versión deja de tener soporte?'},
+ {t:'Copias y actualizaciones',hl:{eks:['backup','upgrade','p:velero','m:s3'],ecs:['backup','upgrade','m:awsbackup']},d:{eks:'Velero guarda los objetos del cluster y los discos, y CNPG las bases de datos, en S3. Y cada pocos meses hay versión nueva de Kubernetes: el control plane, las máquinas y cada herramienta de la plataforma se actualizan en orden. Es una de las tareas fijas de operar EKS.',ecs:'AWS Backup guarda discos y bases de datos. El control plane de ECS no tiene versión: solo quedan las AMI de las máquinas y el agente de ECS. Es una de las razones por las que ECS da menos trabajo de mantenimiento.'},p:'',try:'Ya tienes todas las piezas.'},
+ {t:'Por qué Kubernetes',hl:{eks:['platform','tools','ns','m:cp'],ecs:['managed','m:cp']},d:{eks:'Ya has visto todas las piezas. Kubernetes pide más trabajo que ECS: más piezas, más herramientas y una versión nueva cada pocos meses. A cambio da cosas que ECS no da. Abajo tienes los argumentos, y también cuándo ECS es mejor opción, porque un cliente técnico no se fía de un argumento que no tiene contras.',ecs:'ECS es más sencillo: AWS pone casi todo como servicio y no hay versiones que actualizar. Pero se queda corto cuando el cliente crece, tiene varios equipos o no quiere depender de AWS. Abajo tienes los argumentos por los dos lados.'},p:'El trabajo extra de Kubernetes lo asume un equipo de plataforma, propio o externo. Los equipos de producto se quedan con las ventajas.',try:'Cambia entre EKS y ECS y compara.'},
+ {t:'El mapa completo',hl:[],d:{eks:'Todo junto. A la izquierda, lo de la tienda; repartido por las máquinas de plataforma, lo que opera el equipo de plataforma; a la derecha, lo que opera AWS. Abajo tienes lo que hay que revisar con un cliente.',ecs:'Todo junto. A la izquierda, lo de la tienda; a la derecha, lo que opera AWS. Abajo tienes lo que hay que revisar con un cliente.'},p:'',try:'Pulsa cualquier pieza o rompe algo.'}
+];
+
+const MIN={web:1,api:1,cp:1,entry:3,dns:3,alb:3,svc:4,ns:5,platform:5,scale:6,redis:7,disk:7,path:8,sg:8,nat:8,who:9,approle:9,noderole:9,secrets:10,deploy:11,ecr:11,iac:11,obs:12,backup:13,upgrade:13};
+const vis=k=>step>=MIN[k];
+
+const TOOLS=[['lb-controller','LBC',3,'entry','AWS Load Balancer Controller'],['external-dns','XDNS',3,'dns','external-dns'],['cert-manager','CERT',3,'entry','cert-manager'],['coredns','CDNS',4,'svc','CoreDNS'],['karpenter','KARP',6,'scale','Karpenter'],['metrics-server','METR',6,'scale','metrics-server'],['cnpg','CNPG',7,'redis','CloudNativePG'],['teleport-agent','TELE',9,'who','Teleport'],['external-secrets','ESO',10,'secrets','External Secrets Operator'],['argocd','ARGO',11,'deploy','Argo CD'],['atlantis','ATLS',11,'iac','Atlantis'],['prometheus','PROM',12,'obs','Prometheus'],['loki','LOKI',12,'obs','Loki'],['grafana','GRAF',12,'obs','Grafana'],['velero','VELE',13,'backup','Velero']];
+const TOOL=Object.fromEntries(TOOLS.map(t=>[t[0],{code:t[1],s:t[2],piece:t[3],full:t[4]}]));
+const APP_PIECE={web:'web',api:'api',redis:'redis',alloy:'obs'};
+
+const MANAGED=[
+ {id:'cp',label:'control plane',piece:'cp',s:1,big:true},
+ {id:'ecr',label:'ECR',piece:'ecr',s:11},
+ {id:'secrets',label:{eks:'1Password · Secrets Mgr',ecs:'Secrets Manager'},piece:'secrets',s:10},
+ {id:'s3',label:'S3',piece:'backup',s:12,mode:'eks'},
+ {id:'acm',label:'ACM',piece:'entry',s:3,mode:'ecs'},
+ {id:'cloudmap',label:'Cloud Map',piece:'svc',s:4,mode:'ecs'},
+ {id:'autoscaling',label:'Auto Scaling',piece:'scale',s:6,mode:'ecs'},
+ {id:'cloudwatch',label:'CloudWatch',piece:'obs',s:12,mode:'ecs'},
+ {id:'awsbackup',label:'AWS Backup',piece:'backup',s:13,mode:'ecs'}
+];
+const OUTSIDE=[{id:'github',label:'GitHub',piece:'deploy',s:11},{id:'team',label:'equipo',piece:'who',s:9}];
+
+function activeTools(){return mode==='eks'?TOOLS.filter(t=>step>=t[2]).map(t=>t[0]):[];}
+function baseNodes(){
+ if(step===0)return [{id:'m1',z:'a',kind:'app',pods:['web','api','redis']}];
+ if(step===1)return [{id:'m1',z:'a',kind:'app',pods:['web','api','redis']},{id:'m2',z:'a',kind:'app',pods:['web','api']}];
+ const tools=activeTools(),plat=[];
+ if(tools.length){['a','b','c'].forEach((z,i)=>plat.push({id:'p'+(i+1),z,kind:'platform',pool:'plataforma · on-demand',pods:tools.filter((t,j)=>j%3===i)}));}
+ const apps=[
+  {id:'a',z:'a',kind:'app',pool:'aplicaciones · spot',pods:['api','web']},
+  {id:'b',z:'b',kind:'app',pool:'aplicaciones · spot',pods:['api']},
+  {id:'data',z:'b',kind:'data',pool:'datos · on-demand',pods:['redis']},
+  {id:'c',z:'c',kind:'app',pool:'aplicaciones · spot',pods:['api','web']}];
+ const order=[];['a','b','c'].forEach(z=>{plat.filter(n=>n.z===z).forEach(n=>order.push(n));apps.filter(n=>n.z===z).forEach(n=>order.push(n));});
+ return order;
+}
+const daemon=()=>mode==='eks'&&step>=12;
+const zones=()=>step<2?['a']:['a','b','c'];
+const names=()=>Object.fromEntries(baseNodes().map((n,i)=>[n.id,'Máquina '+(i+1)]));
+const isDown=n=>fail==='z:'+n.z||fail==='n:'+n.id;
+const kindOf=p=>TOOL[p]?'tool':p==='alloy'?'daemon':'app';
+
+function world(){
+ const nodes=baseNodes().map(n=>{const pods=n.pods.slice();if(daemon())pods.push('alloy');return {...n,down:isDown(n),pods:pods.map(p=>({name:p,down:isDown(n)}))};});
+ addTraffic(nodes);
+ if(!after||fail==='none'||step===0)return nodes;
+ const zoneGone=z=>fail==='z:'+z;
+ const alive=()=>nodes.filter(n=>!n.down);
+ const fresh=(z,kind,pool,pod)=>{const n={id:'new'+nodes.length,z,kind,pool,isNew:true,pods:[pod]};if(daemon())n.pods.push({name:'alloy',moved:true});nodes.push(n);};
+ const lost=[];
+ nodes.filter(n=>n.down).forEach(n=>n.pods.forEach(p=>lost.push({name:p.name,from:n})));
+ lost.forEach(({name,from})=>{
+  const pod={name,moved:true},k=kindOf(name);
+  if(k==='daemon')return;
+  const z=zoneGone(from.z)?zones().find(x=>!zoneGone(x)):from.z;
+  if(name==='redis'&&step>=7){if(mode==='eks'&&zoneGone(from.z))return;fresh(z,'data','datos · on-demand',pod);return;}
+  if(k==='tool'){const t=alive().filter(n=>n.kind==='platform').sort((x,y)=>x.pods.length-y.pods.length)[0];if(t)t.pods.push(pod);else fresh(z,'platform','plataforma · on-demand',pod);return;}
+  const c=alive().filter(n=>n.kind==='app').sort((x,y)=>x.pods.length-y.pods.length);
+  if(!c.length){fresh(z,'app','aplicaciones · spot',pod);return;}
+  (c.find(n=>!n.pods.some(p=>p.name===name))||c[0]).pods.push(pod);
+ });
+ return nodes;
+}
+
+function addTraffic(nodes){
+ if(!traffic||step<6)return;
+ const want={api:3,web:2},cap=4,isDaemon=p=>p.name==='alloy';
+ const apps=nodes.filter(n=>n.kind==='app'&&!n.down);
+ const extra=[];Object.keys(want).forEach(x=>{for(let i=0;i<want[x];i++)extra.push(x);});
+ extra.forEach(x=>{
+  const free=apps.filter(n=>n.pods.filter(p=>!isDaemon(p)).length<cap).sort((a,b)=>a.pods.length-b.pods.length)[0];
+  if(free){free.pods.push({name:x,added:true});return;}
+  let k=nodes.find(n=>n.karp);
+  if(!k){const counts=zones().filter(z=>fail!=='z:'+z).map(z=>[z,nodes.filter(n=>n.z===z).length]).sort((a,b)=>a[1]-b[1]);
+   k={id:'karp',z:counts[0][0],kind:'app',pool:'aplicaciones · spot',isNew:true,karp:true,pods:daemon()?[{name:'alloy',added:true}]:[]};nodes.push(k);apps.push(k);}
+  k.pods.push({name:x,added:true});
+ });
+}
+
+function status(nodes){
+ const el=$('status');
+ const tr=traffic&&step>=6?(mode==='eks'?'Más tráfico: el HPA ha pasado api de 3 a 6 copias y web de 2 a 4. No cabían, así que Karpenter ha comprado una máquina spot. Cuando baje el tráfico, la devolverá. ':'Más tráfico: Service Auto Scaling ha pasado api de 3 a 6 tasks y web de 2 a 4. No cabían, así que el capacity provider ha añadido una instancia EC2. '):'';
+ if(fail==='none'){el.className=tr?'warn':'';el.textContent=tr||'Todo funciona.';return;}
+ const live=nodes.filter(n=>!n.down);
+ const count=x=>live.flatMap(n=>n.pods).filter(p=>p.name===x&&!p.down).length;
+ const total=x=>baseNodes().flatMap(n=>n.pods).filter(p=>p===x).length+(traffic&&step>=6?({api:3,web:2}[x]||0):0);
+ const w=count('web'),a=count('api'),r=count('redis');
+ const redisLost=nodes.some(n=>n.down&&n.pods.some(p=>p.name==='redis'));
+ const toolsLost=nodes.some(n=>n.down&&n.kind==='platform');
+ let t=['web','api','redis'].map(x=>x+': '+count(x)+' de '+total(x)).join(' · ')+'. ';
+ if(!after)t+=(w&&a?'La tienda sigue respondiendo':'La tienda no responde')+(r?'.':', y sin redis.')+(toolsLost?' Algunas herramientas de plataforma se han parado, pero la tienda no depende de ellas para responder.':'');
+ else if(step===0)t+='Sin orquestador, nadie vuelve a arrancar la tienda.';
+ else if(!r)t+='redis no puede volver: su disco se quedó en la zona caída.';
+ else if(redisLost&&step<7)t+='redis vuelve en otra máquina, pero vacío: sus datos estaban en la que se cayó.';
+ else if(redisLost)t+=mode==='eks'?'redis vuelve con sus datos en una máquina nueva de la misma zona.':'redis vuelve, pero con la caché vacía.';
+ else t+='Las copias perdidas se han recreado en otras máquinas'+(toolsLost?', también las herramientas de plataforma.':'.');
+ el.className=w&&a&&r?'warn':'bad';
+ el.textContent=tr+t;
+}
+
+const TW=48,TH=24,EL=14;
+let lastVb=null;
+function camT(vb){const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;return 'translate('+(cx+cam.x).toFixed(1)+' '+(cy+cam.y).toFixed(1)+') scale('+cam.k+') translate('+(-cx).toFixed(1)+' '+(-cy).toFixed(1)+')';}
+function applyCam(){const c=document.getElementById('cam');if(c&&lastVb)c.setAttribute('transform',camT(lastVb));}
+let B;
+function P(gx,gy,z=0){const x=(gx-gy)*TW/2,y=(gx+gy)*TH/2-z*EL;B[0]=Math.min(B[0],x);B[1]=Math.max(B[1],x);B[2]=Math.min(B[2],y);B[3]=Math.max(B[3],y);return [x,y];}
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const ZX={a:0,b:7,c:14};
+const SLOTS=[[0.3,0.5],[3.4,0.5],[0.3,3.9],[3.4,3.9],[1.8,2.2]];
+
+function render(){
+ const N=NAMES[mode],S=STEPS[step],nodes=world(),nm=names();
+ const H=new Set(sel?val(INFO[sel].hl):val(S.hl));
+ if(sel)H.add(sel);
+ const lit=k=>H.has(k);
+ const st=k=>sel===k?' sel':(lit(k)?' on':'');
+ const unit=mode==='eks'?'pod':'task';
+ B=[1e9,-1e9,1e9,-1e9];
+ const items=[],lines=[],chips=[],caps=[];
+ const box=o=>{
+  const {gx,gy,w,d,z=0,h}=o,t=z+h;
+  const A=P(gx,gy,t),Bp=P(gx+w,gy,t),C=P(gx+w,gy+d,t),D=P(gx,gy+d,t),B0=P(gx+w,gy,z),C0=P(gx+w,gy+d,z),D0=P(gx,gy+d,z);
+  const L=pts([D,C,C0,D0]),R=pts([Bp,C,C0,B0]);
+  const hatch=o.hatch||(o.cls||'').includes('down');
+  const attrs=o.k?' data-k="'+o.k+'" tabindex="0" role="button" aria-label="'+o.title+'"':'';
+  items.push({o:o.order!==undefined?o.order:gx+w+gy+d+z*0.01,s:'<g class="b'+(o.cls||'')+'"'+attrs+'><title>'+(o.title||'')+'</title>'
+   +'<polygon class="l" points="'+L+'"/><polygon class="r" points="'+R+'"/>'+(hatch?'<polygon class="h" points="'+L+'"/><polygon class="h" points="'+R+'"/>':'')
+   +'<polygon class="top" points="'+pts([A,Bp,C,D])+'"/></g>'});
+  return {top:P(gx+w/2,gy+d/2,t),front:P(gx+w,gy+d,z)};
+ };
+ const plate=o=>{const {gx,gy,w,d,z=0}=o;items.push({o:o.order,s:'<polygon class="plate'+(o.cls||'')+'"'+(o.k?' data-k="'+o.k+'"':'')+' points="'+pts([P(gx,gy,z),P(gx+w,gy,z),P(gx+w,gy+d,z),P(gx,gy+d,z)])+'"><title>'+(o.title||'')+'</title></polygon>'});return P(gx+w/2,gy+d/2,z);};
+ const chip=(p,text,cls='',dy=-12)=>{const w=text.length*5.8+12;chips.push('<g class="chip'+cls+'" transform="translate('+p[0].toFixed(1)+' '+(p[1]+dy).toFixed(1)+')"><rect x="'+(-w/2).toFixed(1)+'" y="-8" width="'+w.toFixed(1)+'" height="16" rx="4"/><text>'+text+'</text></g>');};
+ const cap=(p,text,cls='')=>caps.push('<text class="cap'+cls+'" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'">'+text+'</text>');
+ const code=(p,text,cls='')=>caps.push('<text class="code'+cls+'" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'">'+text+'</text>');
+ const line=(a,b)=>lines.push('<line class="link" x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'"/>');
+
+ const zs=zones(),zw=6,zd=7.4,span=zs.length*7-1;
+ const g=[];for(let i=-1;i<=span+1;i++)g.push('<line x1="'+P(i,-1)[0]+'" y1="'+P(i,-1)[1]+'" x2="'+P(i,15)[0]+'" y2="'+P(i,15)[1]+'"/>');for(let j=-1;j<=15;j++)g.push('<line x1="'+P(-1,j)[0]+'" y1="'+P(-1,j)[1]+'" x2="'+P(span+1,j)[0]+'" y2="'+P(span+1,j)[1]+'"/>');
+ if(step>=8){plate({gx:-0.6,gy:-0.6,w:span+1.2,d:12,order:-3000,cls:lit('vpc')?' on':'',title:'Red privada (VPC)'});cap(P(-0.6,-0.6),'VPC · red privada');}
+ const pod={},machines=[];
+ const podOn=(name)=>{const k=kindOf(name);return lit('p:'+name)||((k==='tool'||k==='daemon')&&lit('tools'));};
+ zs.forEach(z=>{
+  const zx=ZX[z],down=fail==='z:'+z;
+  plate({gx:zx,gy:0,w:zw,d:zd,order:-2000,cls:down?' down':(lit('zones')?' on':''),title:step>=2?'Zona '+z:'Centro de datos'});
+  cap([P(zx,zd)[0]+6,P(zx,zd)[1]+16],step>=2?'zona '+z+(step>=8?' · subred privada':'')+(down?' · caída':''):'un centro de datos de AWS',down?' down':'');
+  if(step>=3){
+   plate({gx:zx,gy:8.2,w:zw,d:2.6,order:-2000,cls:' pub'+(down?' down':''),title:'Subred pública, zona '+z});
+   if(step>=8){const n=box({gx:zx+4.6,gy:9.6,w:0.9,d:0.9,h:0.7,order:-400,cls:down?' down':st('nat'),k:'nat',title:'NAT gateway, zona '+z});if(lit('nat'))chip(n.top,'NAT',' on');}
+  }
+  nodes.filter(n=>n.z===z).forEach((n,i)=>{
+   const [sx,sy]=SLOTS[Math.min(i,SLOTS.length-1)],gx=zx+sx,gy=sy,plat=n.kind==='platform',w=plat?2.6:2.3,d=2.3;
+   const mOn=lit('nodes')||(plat&&(lit('platform-nodes')||lit('platform')));
+   const m=box({gx,gy,w,d,h:1.1,hatch:plat,cls:(n.down?' down':(mOn?' on':''))+(n.isNew?' new':''),title:(n.karp?'Máquina nueva por el autoescalado':n.isNew?'Máquina nueva':nm[n.id])+(n.pool&&step>=5?' · '+n.pool:'')+(n.down?' (caída)':'')});
+   machines.push({n,top:m.top,front:m.front});
+   const nameTxt=(n.karp?'nueva · '+(mode==='eks'?'karpenter':'capacity provider'):n.isNew?'nueva':nm[n.id].replace('Máquina ','M'))+(plat&&step>=3?' · plataforma':'')+(n.down?' · caída':'');
+   cap([m.front[0]-4,m.front[1]+14],nameTxt,n.down?' down':'');
+   if(lit('sg')&&!n.down)lines.push('<polygon class="sg" points="'+pts([P(gx-0.25,gy-0.25),P(gx+w+0.25,gy-0.25),P(gx+w+0.25,gy+d+0.25),P(gx-0.25,gy+d+0.25)])+'"/>');
+   if(lit('noderole')&&!n.down)chip(m.top,'IAM',' on',-30);
+   const cols=plat?3:2,cs=0.7,gp=0.15,ix=(w-(cols*cs+(cols-1)*gp))/2,iy=(d-(2*cs+gp))/2;
+   n.pods.forEach((p,j)=>{
+    const layer=Math.floor(j/(cols*2)),jj=j%(cols*2),c=jj%cols,r=Math.floor(jj/cols);
+    const k=kindOf(p.name),on=podOn(p.name),piece=TOOL[p.name]?TOOL[p.name].piece:APP_PIECE[p.name];
+    const title=(TOOL[p.name]?TOOL[p.name].full:(p.name==='alloy'?'Grafana Alloy (una copia por máquina)':(step>=1?unit+' ':'contenedor ')+p.name))+(p.moved?' · recreado':'')+(p.down?' · caído':'');
+    const cb=box({gx:gx+ix+c*(cs+gp),gy:gy+iy+r*(cs+gp),w:cs,d:cs,z:1.1+layer*0.7,h:0.6,order:gx+w+gy+d+0.3+layer+0.01*jj,cls:(p.down?' down':(sel&&piece===sel?' sel':(on?' on':'')))+(p.moved||p.added?' new':''),k:piece,title});
+    if(!p.down)(pod[p.name]=pod[p.name]||[]).push(cb.top);
+    const lbl=k==='app'?p.name:(k==='daemon'?'ALLY':TOOL[p.name].code);
+    if(k==='app'||on||(k==='tool'&&TOOL[p.name].s===step)||(k==='daemon'&&step===12))code(cb.top,lbl,k==='app'||on?'':' dim');
+    if(p.name==='api'&&lit('approle')&&!p.down)chip(cb.top,'IAM',' on',-16);
+   });
+  });
+  if(z==='b'&&vis('disk')){const dk=box({gx:zx+5.55,gy:5.3,w:0.8,d:0.8,h:0.4,cls:down?' down':st('disk'),k:'disk',title:N.disk});if(lit('disk'))chip(dk.top,'EBS',' on');}
+ });
+
+ let alb=null,dns=null,cli=null;
+ if(vis('alb')){alb=box({gx:0.5,gy:8.6,w:span-1,d:0.8,h:0.45,order:-500,cls:st('alb'),k:'alb',title:N.alb}).top;chip(alb,step>=8?'balanceador · subredes públicas':'balanceador',lit('alb')?' on':'');}
+ if(vis('dns')){dns=box({gx:9.4,gy:12,w:1.2,d:1.2,h:1.6,cls:st('dns'),k:'dns',title:N.dns}).top;chip(dns,'DNS',lit('dns')?' on':'');
+  cli=box({gx:9.65,gy:14.2,w:0.7,d:0.7,h:0.8,title:'Clientes'}).top;chip(cli,'clientes');}
+
+ const box2=[];
+ if(vis('cp')){
+  const ax=step>=2?span+3:8,list=MANAGED.filter(m=>(!m.mode||m.mode===mode)&&step>=m.s);
+  plate({gx:ax,gy:-0.6,w:7,d:12,order:-2000,title:'Lo opera AWS'});
+  cap([P(ax,11.4)[0]+6,P(ax,11.4)[1]+16],'lo opera AWS · fuera de tu red');
+  list.forEach((m,i)=>{
+   const pos=m.big?{gx:ax+0.6,gy:0.4,w:2.6,d:2.6,h:2.6}:{gx:ax+0.6+((i-1)%2)*3.3,gy:3.8+Math.floor((i-1)/2)*2.6,w:2.2,d:1.6,h:0.9};
+   const on=lit('m:'+m.id)||lit('managed');
+   const r=box({...pos,hatch:m.big,cls:(sel===m.piece&&on?' sel':(on?' on':'')),k:m.piece,title:val(m.label)});
+   chip(r.top,val(m.label),on?' on':'');
+   box2['m:'+m.id]=r.top;
+  });
+  const out=OUTSIDE.filter(o=>step>=o.s);
+  if(out.length){plate({gx:ax,gy:12.4,w:7,d:3,order:-2000,title:'Fuera de AWS'});cap([P(ax,15.4)[0]+6,P(ax,15.4)[1]+16],'fuera de AWS');}
+  out.forEach((o,i)=>{const on=lit('m:'+o.id);const r=box({gx:ax+0.8+i*3.3,gy:13.1,w:1.6,d:1.5,h:o.id==='team'?0.7:1,cls:on?' on':'',k:o.piece,title:o.label});chip(r.top,o.label,on?' on':'');box2['m:'+o.id]=r.top;});
+ }
+
+ const LZ=8,T={entry:-1.2,web:2.6,svc:6.4,api:10.2,redis:14};
+ const tiles=[];let nsTop=null,platTop=null;
+ if(step>=5&&vis('ns')){nsTop=plate({gx:-1.8,gy:-5.6,w:19.6,d:2.6,z:LZ,order:6000,cls:' float'+(lit('ns')?' on':''),k:'ns',title:N.ns});
+  cap(P(-1.8,-5.6,LZ).map((v,i)=>i?v-6:v),mode==='eks'?'namespace tienda':'cluster ecs tienda · sin namespaces');}
+ if(mode==='eks'&&vis('platform')){platTop=plate({gx:span+3,gy:-5.6,w:7,d:2.6,z:LZ,order:6000,cls:' float'+(lit('platform')?' on':''),k:'platform',title:N.platform});
+  cap(P(span+3,-5.6,LZ).map((v,i)=>i?v-6:v),'namespaces de plataforma');
+  code(platTop,'argocd · monitoring · karpenter…',lit('platform')?'':' dim');}
+ Object.keys(T).forEach(k=>{if(!vis(k))return;const r=box({gx:T[k],gy:-4.9,w:3.4,d:1.3,z:LZ,h:0.25,order:7000+T[k],cls:st(k),k,title:N[k]});tiles.push([k,r.top]);chip(r.top,N[k].replace(' tienda.com','').replace('Regla del ALB','Regla ALB'),sel===k||lit(k)?' on':'',-2);});
+ if(tiles.length&&step<5)cap(P(-1.2,-4.9,LZ+0.25).map((v,i)=>i?v-8:v),'lo que pides (no son máquinas)');
+ const under={entry:['web'],web:['web'],svc:['api'],api:['api'],redis:['redis']};
+ const isSel=k=>sel===k||(!sel&&lit(k));
+ tiles.forEach(([k,p])=>{if(!isSel(k))return;under[k].forEach(x=>(pod[x]||[]).forEach(q=>line(p,q)));if(k==='entry'&&alb)line(p,alb);});
+ if(nsTop&&isSel('ns')&&mode==='eks')['web','api','redis'].forEach(x=>(pod[x]||[]).forEach(q=>line(nsTop,q)));
+ if(platTop&&isSel('platform'))Object.keys(pod).filter(x=>TOOL[x]).forEach(x=>pod[x].forEach(q=>line(platTop,q)));
+ if(isSel('who')&&box2['m:team']&&box2['m:cp'])line(box2['m:team'],box2['m:cp']);
+ if(isSel('ecr')&&box2['m:ecr'])machines.filter(m=>!m.n.down).forEach(m=>line(box2['m:ecr'],m.top));
+ if(isSel('secrets')&&box2['m:secrets'])(pod['external-secrets']||pod.api||[]).forEach(q=>line(box2['m:secrets'],q));
+ if(isSel('obs')&&mode==='eks'&&pod.alloy&&pod.prometheus)pod.alloy.forEach(q=>line(q,pod.prometheus[0]));
+ if(isSel('obs')&&mode==='ecs'&&box2['m:cloudwatch'])machines.filter(m=>!m.n.down).forEach(m=>line(m.top,box2['m:cloudwatch']));
+ if(isSel('backup')&&box2['m:s3'])['velero','cnpg'].forEach(x=>(pod[x]||[]).forEach(q=>line(q,box2['m:s3'])));
+ const flows=[];
+ if(isSel('path')&&cli&&dns&&alb&&pod.web&&pod.api)flows.push([cli,dns,alb,pod.web[0],pod.api[0]].concat(pod.redis?[pod.redis[0]]:[]));
+ if(isSel('deploy')&&box2['m:github']&&box2['m:ecr']){const tgt=mode==='eks'&&pod.argocd?[pod.argocd[0]]:[];machines.filter(m=>!m.n.down&&m.n.kind==='app').forEach(m=>flows.push([box2['m:github'],box2['m:ecr']].concat(tgt,[m.top])));}
+ if(isSel('iac')&&box2['m:github']&&box2['m:cp'])flows.push([box2['m:github']].concat(pod.atlantis?[pod.atlantis[0]]:[],[box2['m:cp']]));
+ const moving=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ flows.forEach((r,i)=>{const d='M'+r.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  lines.push('<path class="flow" d="'+d+'"/>'+(moving?'<circle r="3.5" class="dot"><animateMotion dur="'+(2+r.length*0.6)+'s" begin="'+(i*0.4)+'s" repeatCount="indefinite" path="'+d+'"/></circle>':''));});
+
+ items.sort((x,y)=>x.o-y.o);
+ const back=items.filter(x=>x.o<6000).map(x=>x.s).join(''),front=items.filter(x=>x.o>=6000).map(x=>x.s).join('');
+ const pad=28,vb=[B[0]-pad,B[2]-pad-20,B[1]-B[0]+pad*2+40,B[3]-B[2]+pad*2+30];
+ $('map').innerHTML='<div class="scene"><svg viewBox="'+vb.map(v=>v.toFixed(0)).join(' ')+'" role="img" aria-label="Escena isométrica del cluster" id="svg"><defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="hsl(0 0% 63%)" stroke-width="0.6" stroke-opacity="0.3"/></pattern><pattern id="hatchStrong" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#fafafa" stroke-width="0.8" stroke-opacity="0.35"/></pattern></defs><g id="cam" transform="'+camT(vb)+'"><g class="grid">'+g.join('')+'</g>'+back+lines.join('')+front+caps.join('')+chips.join('')+'</g></svg></div>';
+ lastVb=vb;
+
+ const other=mode==='eks'?'ecs':'eks',info=$('info');
+ if(sel){info.hidden=false;info.innerHTML='<button id="close" aria-label="Cerrar ficha">Cerrar</button><div class="eyebrow">Pieza</div><h3>'+N[sel]+'</h3><dl><dt>Qué es</dt><dd>'+INFO[sel][mode][0]+'</dd><dt>Qué hay debajo</dt><dd>'+INFO[sel][mode][1]+'</dd><dt>En '+other.toUpperCase()+'</dt><dd>'+NAMES[other][sel]+'</dd>'+practice(sel)+'</dl>';$('close').onclick=()=>{sel=null;render();};}
+ else{info.hidden=true;info.innerHTML='';}
+
+ $('pieces').innerHTML='<div class="legend"><span><i style="background:#424242"></i>máquina (EC2)</span><span><i style="width:8px;height:8px"></i>cubo: '+(step>=1?unit:'contenedor')+'</span><span><i style="border-style:dashed"></i>flotando: lo que pides</span><span><i style="border-color:var(--accent)"></i>nuevo en este paso o seleccionado</span><span><i style="border-color:#fafafa;background:#3a3a3a"></i>caído</span></div>'
+  +'<div class="row" aria-label="Piezas">'+Object.keys(MIN).filter(vis).map(k=>'<button class="piece'+(sel===k?' sel':(lit(k)?' on':''))+'" data-k="'+k+'" aria-pressed="'+(sel===k)+'">'+N[k]+'</button>').join('')+'</div>';
+
+ $('story').innerHTML='<div class="eyebrow">Paso '+(step+1)+' de '+STEPS.length+'</div><h2>'+S.t+'</h2><p>'+val(S.d)+'</p>'
+  +(S.p?'<p class="problem">'+S.p+'</p>':'')+(val(S.try)?'<p class="muted">'+val(S.try)+'</p>':'');
+ $('checklist').innerHTML=step===STEPS.length-1?checklist():step===WHY_STEP?why():'';
+ $('dots').innerHTML=STEPS.map((s,i)=>'<button data-s="'+i+'" title="'+s.t+'" aria-label="Paso '+(i+1)+': '+s.t+'"'+(i===step?' aria-current="step"':'')+'>'+(i+1)+'</button>').join('');
+ $('prev').disabled=step===0;
+ $('next').textContent=step<STEPS.length-1?'Siguiente: '+STEPS[step+1].t:'Fin';
+ status(nodes);
+ ['eks','ecs'].forEach(m=>$('m-'+m).setAttribute('aria-pressed',mode===m));
+ [0,1].forEach(t=>$('t-'+t).setAttribute('aria-pressed',after===t));
+ $('traffic').hidden=step<6;$('traffic').setAttribute('aria-pressed',!!traffic);
+}
+
+const CHECK=[
+ ['Acceso',{eks:['¿Quién entra al cluster y cómo: SSO, Teleport, usuarios de IAM?','¿Quién puede desplegar o borrar en producción?','¿Quedan claves personales o accesos de antiguos empleados?'],ecs:['¿Quién entra a la cuenta de AWS y con qué rol?','¿Quién puede desplegar o borrar en producción?','¿Quedan claves personales o accesos de antiguos empleados?']}],
+ ['Separación',{eks:['¿Un namespace por aplicación y entorno?','¿Cuotas de CPU y memoria por namespace?','¿Producción y pruebas comparten cluster o cuenta?'],ecs:['¿Cómo se separan aplicaciones y entornos: clusters, cuentas?','¿Producción y pruebas comparten cuenta?','¿Los permisos de IAM siguen esa separación?']}],
+ ['Capacidad y coste',{eks:['¿Todos los pods declaran CPU y memoria?','¿Qué corre en spot y qué no debería?','¿Hay máquinas medio vacías? (eks-node-viewer lo enseña)'],ecs:['¿Las tasks tienen CPU y memoria ajustadas?','¿EC2 o Fargate, y por qué?','¿Hay capacidad pagada y sin usar?']}],
+ ['Disponibilidad',{eks:['¿Cada servicio tiene copias en varias zonas?','¿Hay PodDisruptionBudgets para que una actualización no lo tumbe?','¿Qué pasa si cae una zona? ¿Y un nodo spot?'],ecs:['¿Cada servicio tiene tasks en varias zonas?','¿Qué pasa si cae una zona?','¿Los health checks del balanceador son correctos?']}],
+ ['Datos',{eks:['¿Qué guarda estado y dónde: discos, CNPG, RDS?','¿Hay réplica en otra zona?','¿Se ha probado restaurar una copia?'],ecs:['¿Qué guarda estado y dónde: RDS, EFS, discos?','¿Hay réplica en otra zona?','¿Se ha probado restaurar una copia?']}],
+ ['Red y exposición',{eks:['¿Qué se ve desde internet y por qué?','¿Certificados automáticos con cert-manager?','¿Hay NetworkPolicies entre aplicaciones?'],ecs:['¿Qué se ve desde internet y por qué?','¿Certificados en ACM y renovación automática?','¿Security groups mínimos por servicio?']}],
+ ['Secretos',{eks:['¿Hay secretos en Git o puestos a mano?','¿Salen de 1Password o Secrets Manager con External Secrets?','¿Se rotan?'],ecs:['¿Hay secretos en variables de entorno a mano o en Git?','¿Salen de Secrets Manager o Parameter Store?','¿Se rotan?']}],
+ ['Cambios',{eks:['¿Todo despliegue pasa por Git y Argo CD?','¿La infraestructura está en Terraform y se aplica con Atlantis?','¿Hay cambios hechos a mano en la consola?'],ecs:['¿Todo despliegue pasa por la pipeline?','¿La infraestructura está en Terraform y se aplica con Atlantis?','¿Hay cambios hechos a mano en la consola?']}],
+ ['Observabilidad',{eks:['¿Hay métricas, logs y alertas de cada aplicación?','¿Quién recibe las alertas y a qué hora?','¿Cuánto tiempo se guardan los logs?'],ecs:['¿Hay métricas, logs y alarmas de cada servicio en CloudWatch?','¿Quién recibe las alarmas?','¿Cuánto tiempo se guardan los logs y cuánto cuestan?']}],
+ ['Actualizaciones',{eks:['¿Qué versión de EKS hay y cuándo pierde soporte?','¿Las AMI de las máquinas están al día?','¿Las herramientas de plataforma están en versiones soportadas?'],ecs:['¿Las AMI y el agente de ECS están al día?','¿Las imágenes base de las aplicaciones tienen parches?','¿Las versiones de RDS u otros servicios tienen soporte?']}]
+];
+const WHY_STEP=STEPS.findIndex(s=>s.t==='Por qué Kubernetes');
+const WHY=[
+ ['Un estándar, no un producto','La misma API en AWS, Google Cloud, Azure o un centro de datos propio. Los manifiestos, las herramientas y lo que sabe el equipo se llevan de un sitio a otro. ECS solo existe en AWS.'],
+ ['Se repara solo','Declaras lo que quieres y los controladores lo mantienen: reponen copias, las cambian de máquina y sustituyen versiones poco a poco. ECS hace lo mismo con los servicios, pero Kubernetes lo extiende a todo lo demás.'],
+ ['Un ecosistema enorme','Hay operadores para casi todo: bases de datos (CNPG), certificados, secretos, DNS, escalado (Karpenter), copias (Velero). Se instalan como una pieza más del cluster. En ECS cada cosa es un servicio de AWS distinto, o se monta a mano.'],
+ ['Mejor uso de las máquinas','El scheduler encaja pods de distintas aplicaciones en las mismas máquinas, y Karpenter elige el tipo y el precio justos, con spot donde se puede. Con varias aplicaciones, suele salir más barato que ECS sobre EC2 y mucho más que Fargate.'],
+ ['Varios equipos en un cluster','Namespaces con permisos, cuotas y reglas de red: cada equipo tiene su espacio sin otra cuenta ni otro cluster.'],
+ ['Todo en Git','Toda la configuración es texto. Argo CD aplica Git al cluster y deshace los cambios hechos a mano. Lo que hay en producción es lo que dice el repositorio.'],
+ ['Un solo modelo para todo','Aplicaciones, tareas programadas, bases de datos, herramientas internas e IA con GPU se describen y operan igual.']
+];
+const WHY_NOT=[
+ 'Pocos servicios y un equipo pequeño, sin nadie que opere la plataforma.',
+ 'Todo va a seguir en AWS y no hay intención de salir.',
+ 'No hay tiempo para actualizar: EKS saca versión cada pocos meses y cada una tiene soporte estándar unos 14 meses.',
+ 'Cargas sencillas en Fargate, sin máquinas que gestionar y sin herramientas que mantener.'
+];
+const WHY_COST=['Actualizar el control plane, las máquinas y las herramientas varias veces al año.','Mantener las herramientas de plataforma: Argo CD, Karpenter, observabilidad, secretos.','Aprender un modelo con más piezas.','El control plane de EKS cuesta unos 0,10 $ por hora, unos 73 $ al mes por cluster.'];
+function why(){return '<div class="eyebrow" style="margin-top:18px">Por qué Kubernetes</div><div class="check">'
+ +WHY.map(w=>'<section><h3>'+w[0]+'</h3><p class="muted" style="font-size:13px">'+w[1]+'</p></section>').join('')+'</div>'
+ +'<div class="check"><section><h3>Lo que cuesta</h3><ul>'+WHY_COST.map(x=>'<li>'+x+'</li>').join('')+'</ul><p style="font-size:13px;margin-top:8px">Esto es lo que asume un equipo de plataforma.</p></section>'
+ +'<section><h3>Cuándo ECS es mejor</h3><ul>'+WHY_NOT.map(x=>'<li>'+x+'</li>').join('')+'</ul></section></div>';}
+
+const LAB='https://github.com/albegosu/k8s-levels-lab/blob/main/',MAP3D='es.html',REQ='request.es.html';
+const lvl=n=>[LAB+'level-'+n+'/README.es.md','Nivel '+n+' del lab'];
+const PRACTICE={web:[lvl(2),[MAP3D,'Mapa 3D: escala y despliega']],api:[lvl(2),[MAP3D,'Mapa 3D: escala y despliega']],cp:[[MAP3D,'Mapa 3D: el control plane por dentro'],lvl(1)],entry:[lvl(3),[REQ,'Camino de una petición']],dns:[[REQ,'Camino de una petición']],alb:[[REQ,'Camino de una petición']],path:[[REQ,'Camino de una petición']],svc:[lvl(3)],ns:[lvl(1)],platform:[lvl(6)],scale:[lvl(5),[MAP3D,'Mapa 3D: Karpenter añade un nodo']],redis:[lvl(7),lvl(2)],disk:[lvl(7)],sg:[lvl(3)],who:[lvl(4)],approle:[lvl(4)],secrets:[lvl(4)],deploy:[lvl(6)],obs:[lvl(8)],upgrade:[lvl(5),[MAP3D,'Mapa 3D: vacía una máquina']]};
+function practice(k){const p=mode==='eks'&&PRACTICE[k];return p?'<dt>Practícalo</dt><dd>'+p.map(x=>'<a href="'+x[0]+'" target="_blank" rel="noopener">'+x[1]+'</a>').join(' · ')+'</dd>':'';}
+
+function checklist(){return '<div class="eyebrow" style="margin-top:18px">Qué revisar con un cliente</div><div class="check">'+CHECK.map(c=>'<section><h3>'+c[0]+'</h3><ul>'+val(c[1]).map(x=>'<li>'+x+'</li>').join('')+'</ul></section>').join('')+'</div>';}
+
+function options(){
+ const nm=names(),o=[['none','Nada']];
+ if(step>=2)zones().forEach(z=>o.push(['z:'+z,'La zona '+z]));
+ baseNodes().forEach(n=>o.push(['n:'+n.id,nm[n.id]+' ('+(n.kind==='platform'?'plataforma':n.pods.join(', '))+')']));
+ $('fail').innerHTML=o.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');
+ if(!o.some(x=>x[0]===fail))fail='none';
+ $('fail').value=fail;
+}
+function go(i){
+ step=Math.max(0,Math.min(STEPS.length-1,i));
+ fail='none';after=0;sel=null;traffic=0;cam={k:1,x:0,y:0};
+ try{if(location.hash!=='#paso-'+(step+1))location.hash='paso-'+(step+1);}catch(e){}
+ options();render();
+}
+function pick(k){if(!k||!NAMES[mode][k])return;sel=sel===k?null:k;render();}
+$('map').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k);};
+$('map').onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest('[data-k]');if(b){e.preventDefault();pick(b.dataset.k);}};
+$('pieces').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k);};
+$('dots').onclick=e=>{const b=e.target.closest('[data-s]');if(b)go(+b.dataset.s);};
+$('prev').onclick=()=>go(step-1);
+$('next').onclick=()=>go(step+1);
+$('fail').onchange=e=>{fail=e.target.value;after=0;render();};
+['eks','ecs'].forEach(m=>$('m-'+m).onclick=()=>{mode=m;options();render();});
+[0,1].forEach(t=>$('t-'+t).onclick=()=>{after=t;render();});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.closest('#map'))return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1);if(e.key==='Escape'&&sel){sel=null;render();}});
+function fromHash(){const m=/^#paso-(\d+)$/.exec(location.hash);const i=m?+m[1]-1:0;if(i!==step||!$('map').innerHTML){step=Math.max(0,Math.min(STEPS.length-1,i));fail='none';after=0;sel=null;traffic=0;cam={k:1,x:0,y:0};options();render();}}
+$('traffic').onclick=()=>{traffic=traffic?0:1;render();};
+const zoomBy=f=>{cam.k=Math.max(0.6,Math.min(4,+(cam.k*f).toFixed(3)));applyCam();};
+$('z-in').onclick=()=>zoomBy(1.3);
+$('z-out').onclick=()=>zoomBy(1/1.3);
+$('z-fit').onclick=()=>{cam={k:1,x:0,y:0};applyCam();};
+let drag=null;
+$('map').addEventListener('pointerdown',e=>{const svg=e.target.closest('svg');if(!svg||e.target.closest('[data-k]'))return;const r=svg.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,s:lastVb[2]/r.width,moved:false};svg.classList.add('dragging');svg.setPointerCapture(e.pointerId);});
+$('map').addEventListener('pointermove',e=>{if(!drag)return;cam.x=drag.cx+(e.clientX-drag.x)*drag.s;cam.y=drag.cy+(e.clientY-drag.y)*drag.s;applyCam();});
+$('map').addEventListener('pointerup',e=>{if(!drag)return;drag=null;const svg=$('svg');if(svg)svg.classList.remove('dragging');});
+window.addEventListener('hashchange',fromHash);
+fromHash();
+</script>
+</body>
+</html>
