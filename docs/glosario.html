@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glosario</title>
+<meta name="description" content="Palabras de Kubernetes y de la nube explicadas en una línea, con dónde se practica cada una.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* same palette and type as the map pages: monochrome, one blue-grey accent */
+:root{color-scheme:dark;--canvas:#121212;--surface:#232323;--text:#f1f1f1;--muted:#a0a0a0;--faint:#7d7d7d;--line:#3a3a3a;--accent:#97b0c4;--accent-wash:hsl(206 28% 68% / .16);--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--text);font:15px/1.6 var(--sans)}
+main{max-width:980px;margin:0 auto;padding:36px 24px 64px}
+h1{font:600 15px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+h2{font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:40px 0 14px}
+h3{font:600 17px/1.35 var(--sans);margin:0 0 6px}
+p{margin:0 0 12px}
+a{color:var(--accent)}
+.lead{font-size:19px;line-height:1.55;max-width:60ch;margin-bottom:8px}
+.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.card .who{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.card p{color:var(--muted);font-size:14px;flex:1}
+.card.first{border-color:var(--accent)}
+.go{align-self:flex-start;display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 14px;color:var(--text);font-size:14px}
+.go:hover{border-color:var(--muted)}
+.card.first .go{background:var(--accent-wash);border-color:var(--accent);color:var(--accent)}
+.pages{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pages li{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pages li a{font-weight:500;text-decoration:none}
+.pages li span{color:var(--muted);font-size:14px}
+.search{width:100%;max-width:420px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0 4px}
+.search:focus-visible,.go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+dl{margin:0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);scroll-margin-top:60px}
+dl div:target{background:var(--accent-wash)}
+dt{font-weight:600}
+dd{margin:0;color:var(--muted);font-size:14px}
+.where{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:1px}
+.where a,.where span{font:500 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:4px;padding:1px 6px;text-decoration:none;color:var(--muted)}
+.where a:hover{border-color:var(--accent);color:var(--accent)}
+.empty{color:var(--muted);padding:12px 0}
+@media(max-width:640px){.pages li,dl div{grid-template-columns:1fr;gap:2px}main{padding:24px 16px 48px}.lead{font-size:17px}}
+</style>
+<body>
+<style>
+/* shared top navigation, the same on every page */
+:root{--labnav-h:46px}
+.labnav{box-sizing:border-box;height:var(--labnav-h);display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left,0px));background:#0f0f0f;border-bottom:1px solid #2e2e2e;font:500 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#a0a0a0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:5}
+.labnav::-webkit-scrollbar{display:none}
+.labnav .brand{text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1;white-space:nowrap}
+.labnav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;height:100%}
+.labnav li{display:flex}
+.labnav ul a{color:inherit;text-decoration:none;white-space:nowrap;display:flex;align-items:center;padding:0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.labnav a:hover{color:#f1f1f1}
+.labnav ul a[aria-current="page"]{color:#f1f1f1;border-bottom-color:#97b0c4}
+.labnav .end{margin-left:auto;display:flex;gap:14px;height:100%;align-items:center}
+.labnav .end>a{color:inherit;text-decoration:none;white-space:nowrap}
+.labnav .lang{display:flex;border:1px solid #3a3a3a;border-radius:6px;overflow:hidden}
+.labnav .lang a{color:#a0a0a0;text-decoration:none;font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;padding:6px 9px}
+.labnav .lang a[aria-current="true"]{background:hsl(206 28% 68% / .16);color:#97b0c4}
+.labnav a:focus-visible{outline:2px solid #97b0c4;outline-offset:-2px}
+@media(max-width:640px){.labnav{flex-wrap:wrap;height:auto;padding:10px 14px 0;gap:8px 12px;overflow:visible}.labnav ul{order:3;width:100%;height:38px;overflow-x:auto;scrollbar-width:none;margin:0 -10px}.labnav .end{height:auto}}
+</style>
+<nav class="labnav" aria-label="Páginas del lab"><a class="brand" href="es.html">Kubernetes por niveles</a><ul><li><a href="es.html">Inicio</a></li><li><a href="cluster.es.html">Cluster por capas</a></li><li><a href="map.es.html">Clúster 3D</a></li><li><a href="request.es.html">Recorrido de una petición</a></li><li><a href="glosario.html" aria-current="page">Glosario</a></li></ul><div class="end"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/README.es.md">Lab en GitHub ↗</a><div class="lang" role="group" aria-label="Idioma"><a href="glosario.html" hreflang="es" lang="es" aria-current="true">ES</a><a href="glossary.html" hreflang="en" lang="en">EN</a></div></div></nav>
+<script>
+/* remember the language picked in the switch; the root page follows it */
+document.querySelectorAll('.labnav .lang a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('lab-lang',a.hreflang)}catch(e){}}));
+</script>
+<main>
+<h1>Glosario</h1>
+<p class="muted" style="max-width:68ch">Una línea por palabra, en lenguaje llano. Las etiquetas dicen dónde se ve o se practica: una página de esta web, un nivel del laboratorio o «solo se lee» si el laboratorio no puede ejecutarlo.</p>
+<input class="search" id="q" type="search" placeholder="Busca una palabra: pod, namespace, zona…" aria-label="Busca una palabra: pod, namespace, zona…" autocomplete="off">
+<div id="list">
+<section><h2>Lo básico</h2>
+<dl>
+<div id="contenedor"><dt>Contenedor</dt><dd>una aplicación empaquetada con todo lo que necesita para arrancar igual en cualquier máquina. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a></span></dd></div>
+<div id="imagen"><dt>Imagen</dt><dd>el paquete del que nace un contenedor. Se guarda en un registro (en AWS, ECR) y su versión se indica con un tag. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a></span></dd></div>
+<div id="cluster"><dt>Clúster</dt><dd>un grupo de máquinas que Kubernetes maneja como si fueran una sola. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="nodo"><dt>Nodo</dt><dd>una de las máquinas del clúster, donde corren los contenedores. En AWS, una instancia EC2. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a></span></dd></div>
+<div id="control-plane"><dt>Control plane</dt><dd>el cerebro del clúster. Guarda lo que pides, decide dónde va cada cosa y repone lo que falla. En EKS lo opera AWS. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="estado-deseado"><dt>Estado deseado</dt><dd>no dices «arranca dos copias», dices «quiero dos». Kubernetes compara sin parar lo que hay con lo que quieres y corrige la diferencia. Es la idea central. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a></span></dd></div>
+<div id="manifiesto"><dt>Manifiesto</dt><dd>el fichero YAML donde escribes lo que quieres. Kubernetes le añade el estado real (<code>status</code>). <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a></span></dd></div>
+<div id="kubectl"><dt>kubectl</dt><dd>la herramienta de terminal para hablar con el clúster. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a></span></dd></div>
+<div id="pod"><dt>Pod</dt><dd>la unidad mínima que arranca Kubernetes: uno o varios contenedores juntos. Si muere, se sustituye por otro, no se resucita. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a></span></dd></div>
+<div id="namespace"><dt>Namespace</dt><dd>una carpeta lógica que separa aplicaciones, equipos o entornos dentro del clúster, con sus permisos y cuotas. No es un sitio físico. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a><a href="cluster.es.html">Por capas</a></span></dd></div>
+</dl></section>
+<section><h2>Las piezas del control plane</h2>
+<dl>
+<div id="api-server"><dt>API server</dt><dd>la única puerta del clúster. Todo, incluido <code>kubectl</code>, habla con él. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="etcd"><dt>etcd</dt><dd>la base de datos donde el control plane guarda el estado. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a></span></dd></div>
+<div id="scheduler"><dt>Scheduler</dt><dd>elige en qué nodo va cada pod nuevo, según lo que pide y lo que cabe. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="controlador"><dt>Controlador</dt><dd>un proceso que vigila un tipo de objeto y corrige la diferencia entre lo deseado y lo real. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-2/README.es.md" title="Nivel 2">Nivel 2</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="kubelet"><dt>kubelet</dt><dd>el agente de cada nodo que arranca los pods que le asigna la API. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a></span></dd></div>
+</dl></section>
+<section><h2>Cómo se ejecutan las aplicaciones</h2>
+<dl>
+<div id="deployment"><dt>Deployment</dt><dd>pide N copias de una aplicación sin estado y gestiona sus versiones. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-2/README.es.md" title="Nivel 2">Nivel 2</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="replicaset"><dt>ReplicaSet</dt><dd>el objeto que mantiene N pods iguales. Lo crea el Deployment, no tú. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-2/README.es.md" title="Nivel 2">Nivel 2</a></span></dd></div>
+<div id="statefulset"><dt>StatefulSet</dt><dd>como un Deployment, pero cada copia tiene nombre y disco propios. Para bases de datos y colas. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-2/README.es.md" title="Nivel 2">Nivel 2</a><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-7/README.es.md" title="Nivel 7">Nivel 7</a></span></dd></div>
+<div id="daemonset"><dt>DaemonSet</dt><dd>una copia en cada nodo. Para agentes de logs o de red. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-2/README.es.md" title="Nivel 2">Nivel 2</a><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a></span></dd></div>
+<div id="job-y-cronjob"><dt>Job y CronJob</dt><dd>tareas que terminan; el CronJob las repite según un horario. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-2/README.es.md" title="Nivel 2">Nivel 2</a><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/ckad/README.es.md">CKAD</a></span></dd></div>
+<div id="probe"><dt>Probe</dt><dd>la comprobación con la que Kubernetes sabe si un contenedor está vivo (liveness) y si puede recibir tráfico (readiness). <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-2/README.es.md" title="Nivel 2">Nivel 2</a></span></dd></div>
+<div id="rolling-update"><dt>Rolling update</dt><dd>cambiar de versión sustituyendo pods poco a poco, sin cortar el servicio. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-2/README.es.md" title="Nivel 2">Nivel 2</a><a href="map.es.html">3D</a></span></dd></div>
+</dl></section>
+<section><h2>Red</h2>
+<dl>
+<div id="service"><dt>Service</dt><dd>un nombre fijo que siempre apunta a los pods vivos de una aplicación. No es un servidor. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-3/README.es.md" title="Nivel 3">Nivel 3</a><a href="request.es.html">Recorrido</a></span></dd></div>
+<div id="dns-del-cluster-coredns"><dt>DNS del clúster (CoreDNS)</dt><dd>traduce los nombres de los Services a direcciones. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-3/README.es.md" title="Nivel 3">Nivel 3</a></span></dd></div>
+<div id="gateway-api-y-httproute"><dt>Gateway API y HTTPRoute</dt><dd>la forma moderna de dejar entrar tráfico de fuera y decidir a qué Service va según el dominio y la ruta. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-3/README.es.md" title="Nivel 3">Nivel 3</a><a href="request.es.html">Recorrido</a></span></dd></div>
+<div id="ingress"><dt>Ingress</dt><dd>la forma anterior de hacer lo mismo, aún muy usada. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/ckad/README.es.md">CKAD</a><a href="cluster.es.html">Por capas</a></span></dd></div>
+<div id="envoy"><dt>Envoy</dt><dd>el proxy que en este lab implementa el Gateway. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-3/README.es.md" title="Nivel 3">Nivel 3</a><a href="request.es.html">Recorrido</a></span></dd></div>
+<div id="networkpolicy"><dt>NetworkPolicy</dt><dd>un cortafuegos entre pods: quién puede hablar con quién. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-3/README.es.md" title="Nivel 3">Nivel 3</a></span></dd></div>
+<div id="balanceador-load-balancer"><dt>Balanceador (load balancer)</dt><dd>la puerta de entrada desde internet que reparte las visitas. En AWS, un ALB o un NLB. <span class="where"><span>solo se lee</span><a href="request.es.html">Recorrido</a><a href="cluster.es.html">Por capas</a></span></dd></div>
+</dl></section>
+<section><h2>Configuración, secretos y permisos</h2>
+<dl>
+<div id="configmap"><dt>ConfigMap</dt><dd>configuración que no es secreta, en variables o ficheros. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-4/README.es.md" title="Nivel 4">Nivel 4</a></span></dd></div>
+<div id="secret"><dt>Secret</dt><dd>contraseñas y claves. Por defecto Kubernetes solo los codifica, no los cifra: por eso se traen de un gestor externo. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-4/README.es.md" title="Nivel 4">Nivel 4</a></span></dd></div>
+<div id="external-secrets"><dt>External Secrets</dt><dd>copia secretos desde un gestor externo (1Password, Secrets Manager) al clúster. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-4/README.es.md" title="Nivel 4">Nivel 4</a></span></dd></div>
+<div id="serviceaccount"><dt>ServiceAccount</dt><dd>la identidad con la que un pod habla con la API o con la nube. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-4/README.es.md" title="Nivel 4">Nivel 4</a></span></dd></div>
+<div id="rbac"><dt>RBAC</dt><dd>las reglas de quién puede hacer qué, normalmente por namespace. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-4/README.es.md" title="Nivel 4">Nivel 4</a><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/ckad/README.es.md">CKAD</a></span></dd></div>
+</dl></section>
+<section><h2>Capacidad y nodos</h2>
+<dl>
+<div id="requests-y-limits"><dt>Requests y limits</dt><dd>la CPU y la memoria que un pod reserva (requests) y la que no puede pasar (limits). El scheduler coloca según las requests. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a></span></dd></div>
+<div id="allocatable"><dt>Allocatable</dt><dd>lo que de verdad queda libre en un nodo para pods. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a></span></dd></div>
+<div id="pending"><dt>Pending</dt><dd>un pod que no ha encontrado nodo donde caber. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="taint-y-toleration"><dt>Taint y toleration</dt><dd>una marca en un nodo que aparta a los pods que no la toleran. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-1/README.es.md" title="Nivel 1">Nivel 1</a><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a></span></dd></div>
+<div id="cordon-y-drain"><dt>Cordon y drain</dt><dd>marcar un nodo para que no reciba pods nuevos (cordon) y sacar los que tiene (drain), por ejemplo antes de actualizarlo. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="poddisruptionbudget-pdb"><dt>PodDisruptionBudget (PDB)</dt><dd>cuántas copias pueden caer a la vez durante un mantenimiento. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a></span></dd></div>
+<div id="priorityclass"><dt>PriorityClass</dt><dd>qué pods tienen prioridad cuando no cabe todo. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a></span></dd></div>
+<div id="overprovisioning"><dt>Overprovisioning</dt><dd>dejar hueco de reserva para que lo importante entre sin esperar a una máquina nueva. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a></span></dd></div>
+<div id="karpenter-y-nodepool"><dt>Karpenter y NodePool</dt><dd>Karpenter compra y devuelve máquinas según lo que piden los pods; un NodePool dice qué tipos puede usar. <span class="where"><span>solo se lee</span><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-5/README.es.md" title="Nivel 5">Nivel 5</a><a href="map.es.html">3D</a></span></dd></div>
+<div id="spot"><dt>Spot</dt><dd>máquinas mucho más baratas que AWS puede retirar con dos minutos de aviso. <span class="where"><a href="cluster.es.html">Por capas</a></span></dd></div>
+<div id="hpa"><dt>HPA</dt><dd>el autoescalado que añade o quita copias según el uso. <span class="where"><a href="cluster.es.html">Por capas</a></span></dd></div>
+</dl></section>
+<section><h2>Despliegue</h2>
+<dl>
+<div id="helm-y-chart"><dt>Helm y chart</dt><dd>un paquete de manifiestos con valores que cambian por entorno. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-6/README.es.md" title="Nivel 6">Nivel 6</a></span></dd></div>
+<div id="gitops"><dt>GitOps</dt><dd>lo que hay en el clúster es lo que dice un repositorio Git; nada se cambia a mano. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-6/README.es.md" title="Nivel 6">Nivel 6</a></span></dd></div>
+<div id="argo-cd-y-applicationset"><dt>Argo CD y ApplicationSet</dt><dd>Argo CD aplica Git al clúster; un ApplicationSet genera muchas aplicaciones a partir de una plantilla. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-6/README.es.md" title="Nivel 6">Nivel 6</a></span></dd></div>
+<div id="crd-y-operador"><dt>CRD y operador</dt><dd>un CRD añade un tipo de objeto nuevo a Kubernetes; un operador es el controlador que lo gestiona (por ejemplo, una base de datos). <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/ckad/README.es.md">CKAD</a></span></dd></div>
+</dl></section>
+<section><h2>Datos</h2>
+<dl>
+<div id="pvc-y-pv"><dt>PVC y PV</dt><dd>el PVC es la petición de un disco; el PV, el disco que se le asigna. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-7/README.es.md" title="Nivel 7">Nivel 7</a></span></dd></div>
+<div id="storageclass"><dt>StorageClass</dt><dd>el tipo de disco que se crea cuando se pide uno. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-7/README.es.md" title="Nivel 7">Nivel 7</a></span></dd></div>
+<div id="zona-de-disponibilidad"><dt>Zona de disponibilidad</dt><dd>un centro de datos separado dentro de una región de la nube. Un disco vive en una zona. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-7/README.es.md" title="Nivel 7">Nivel 7</a><a href="cluster.es.html">Por capas</a></span></dd></div>
+</dl></section>
+<section><h2>Observabilidad</h2>
+<dl>
+<div id="prometheus"><dt>Prometheus</dt><dd>guarda métricas: números que cambian con el tiempo. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-8/README.es.md" title="Nivel 8">Nivel 8</a></span></dd></div>
+<div id="grafana"><dt>Grafana</dt><dd>enseña las métricas y los logs en paneles. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-8/README.es.md" title="Nivel 8">Nivel 8</a></span></dd></div>
+<div id="alertmanager"><dt>Alertmanager</dt><dd>decide a quién avisar cuando una alerta salta. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-8/README.es.md" title="Nivel 8">Nivel 8</a></span></dd></div>
+<div id="servicemonitor"><dt>ServiceMonitor</dt><dd>le dice a Prometheus qué aplicación debe medir. <span class="where"><a href="https://github.com/albegosu/k8s-levels-lab/blob/main/level-8/README.es.md" title="Nivel 8">Nivel 8</a></span></dd></div>
+<div id="loki-y-alloy"><dt>Loki y Alloy</dt><dd>Loki guarda logs; Alloy los recoge en cada nodo. <span class="where"><span>solo se lee</span></span></dd></div>
+</dl></section>
+<section><h2>Nube y herramientas</h2>
+<dl>
+<div id="eks"><dt>EKS</dt><dd>Kubernetes gestionado por AWS: AWS opera el control plane y tú, los nodos y lo que corre en ellos. <span class="where"><a href="cluster.es.html">Por capas</a></span></dd></div>
+<div id="ecs"><dt>ECS</dt><dd>el orquestador propio de AWS, más sencillo y solo para AWS. <span class="where"><a href="cluster.es.html">Por capas</a></span></dd></div>
+<div id="kind"><dt>kind</dt><dd>un clúster de Kubernetes que corre dentro de Docker en tu ordenador. Es el que usa este lab. </dd></div>
+<div id="headlamp-y-k9s"><dt>Headlamp y k9s</dt><dd>interfaces para ver el clúster, en el navegador y en la terminal. </dd></div>
+<div id="terraform-y-atlantis"><dt>Terraform y Atlantis</dt><dd>Terraform describe la infraestructura como código; Atlantis lo aplica cuando se aprueba un pull request. <span class="where"><span>solo se lee</span><a href="cluster.es.html">Por capas</a></span></dd></div>
+</dl></section>
+</div>
+<p class="empty" id="empty" hidden>No hay ninguna palabra con ese texto.</p>
+<script>
+const q=document.getElementById('q'),secs=[...document.querySelectorAll('#list section')],empty=document.getElementById('empty');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+q.addEventListener('input',()=>{const v=norm(q.value.trim());let any=false;
+ secs.forEach(s=>{let shown=0;s.querySelectorAll('dl div').forEach(d=>{const ok=!v||norm(d.textContent).includes(v);d.hidden=!ok;if(ok)shown++;});s.hidden=!shown;if(shown)any=true;});
+ empty.hidden=any;});
+</script>
+</main>
+</body>
+</html>

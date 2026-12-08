@@ -2,7 +2,7 @@
 
 [Español](GLOSARIO.md) · [Back to the README](README.md)
 
-One line per word, in plain language. In brackets, where you practise it: a lab level, the CKAD track or one of the pages ([3D cluster](https://albegosu.github.io/k8s-levels-lab/), [path of a request](https://albegosu.github.io/k8s-levels-lab/request.html), [cluster in layers](https://albegosu.github.io/k8s-levels-lab/cluster.html)).
+One line per word, in plain language. In brackets, where you practise it: a lab level, the CKAD track or one of the pages ([3D cluster](https://albegosu.github.io/k8s-levels-lab/map.html), [path of a request](https://albegosu.github.io/k8s-levels-lab/request.html), [cluster in layers](https://albegosu.github.io/k8s-levels-lab/cluster.html)).
 
 ## The basics
 
